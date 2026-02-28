@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Boolean Algebra of Hypothesis Tests</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Boolean Algebra of Hypothesis Tests</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(hypothesize)</span></code></pre></div>
+<div id="the-idea" class="section level2">
+<h2>The Idea</h2>
+<p>What if hypothesis tests formed an algebra?</p>
+<p>In SICP terms, we want three things: <strong>primitive
+expressions</strong> (the tests themselves), <strong>means of
+combination</strong> (ways to build compound tests from simpler ones),
+and <strong>means of abstraction</strong> (ways to transform and
+generalize tests). The <code>hypothesize</code> package provides all
+three, and in v0.11.0, the combinators form a genuine Boolean
+algebra.</p>
+<p>This vignette develops the algebra from first principles.</p>
+</div>
+<div id="the-trinity-three-ways-to-test-a-hypothesis" class="section level2">
+<h2>The Trinity: Three Ways to Test a Hypothesis</h2>
+<p>Statistical theory gives us three fundamental likelihood-based tests.
+They approach the same question from different angles and are
+asymptotically equivalent, but each requires different information:</p>
+<table>
+<colgroup>
+<col width="17%" />
+<col width="44%" />
+<col width="38%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>What it needs</th>
+<th>When to use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Wald</strong></td>
+<td>MLE + standard error</td>
+<td>You already fit the full model</td>
+</tr>
+<tr class="even">
+<td><strong>LRT</strong></td>
+<td>Log-likelihoods of both models</td>
+<td>You can fit both models</td>
+</tr>
+<tr class="odd">
+<td><strong>Score</strong></td>
+<td>Score + Fisher info at null only</td>
+<td>The null model is cheap, the alternative is expensive</td>
+</tr>
+</tbody>
+</table>
+<p>The score test completes the trinity:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Setup: testing whether a Poisson rate equals 5</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co"># Observed: 60 events in 10 time units</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co"># MLE: lambda_hat = 6, se = sqrt(6/10)</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co"># Wald: evaluate at the MLE</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">wald_test</span>(<span class="at">estimate =</span> <span class="dv">6</span>, <span class="at">se =</span> <span class="fu">sqrt</span>(<span class="dv">6</span><span class="sc">/</span><span class="dv">10</span>), <span class="at">null_value =</span> <span class="dv">5</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co"># Score: evaluate at the null</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co"># Score function at lambda0=5: n*xbar/lambda0 - n = 60/5 - 10 = 2</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co"># Fisher info at lambda0=5: n/lambda0 = 10/5 = 2</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">score_test</span>(<span class="at">score =</span> <span class="dv">2</span>, <span class="at">fisher_info =</span> <span class="dv">2</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co"># LRT: evaluate at both</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co"># loglik(lambda) = sum(x)*log(lambda) - n*lambda</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>ll_null <span class="ot">&lt;-</span> <span class="dv">60</span> <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">5</span>) <span class="sc">-</span> <span class="dv">10</span> <span class="sc">*</span> <span class="dv">5</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>ll_alt  <span class="ot">&lt;-</span> <span class="dv">60</span> <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">6</span>) <span class="sc">-</span> <span class="dv">10</span> <span class="sc">*</span> <span class="dv">6</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>l <span class="ot">&lt;-</span> <span class="fu">lrt</span>(<span class="at">null_loglik =</span> ll_null, <span class="at">alt_loglik =</span> ll_alt, <span class="at">dof =</span> <span class="dv">1</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co"># All three give similar (not identical) answers:</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a>  <span class="at">test =</span> <span class="fu">c</span>(<span class="st">&quot;Wald&quot;</span>, <span class="st">&quot;Score&quot;</span>, <span class="st">&quot;LRT&quot;</span>),</span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>  <span class="at">statistic =</span> <span class="fu">c</span>(<span class="fu">test_stat</span>(w), <span class="fu">test_stat</span>(s), <span class="fu">test_stat</span>(l)),</span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a>  <span class="at">p_value =</span> <span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">pval</span>(w), <span class="fu">pval</span>(s), <span class="fu">pval</span>(l)), <span class="dv">4</span>)</span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a>)</span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co">#&gt;    test statistic p_value</span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="co">#&gt; 1  Wald  1.666667  0.1967</span></span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a><span class="co">#&gt; 2 Score  2.000000  0.1573</span></span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a><span class="co">#&gt; 3   LRT  1.878587  0.1705</span></span></code></pre></div>
+<p>The three tests agree asymptotically but can diverge in finite
+samples. This is expected and well-understood — the choice between them
+depends on what information is available, not which gives the “right”
+answer.</p>
+</div>
+<div id="boolean-algebra-and-or-not" class="section level2">
+<h2>Boolean Algebra: AND, OR, NOT</h2>
+<p>The heart of v0.11.0 is a Boolean algebra over hypothesis tests. Just
+as propositional logic has AND, OR, and NOT, we can combine tests with
+the same operations.</p>
+<div id="not-the-complement" class="section level3">
+<h3>NOT: The Complement</h3>
+<p>The complement of a test rejects when the original <em>fails</em> to
+reject:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># A significant Wald test</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">wald_test</span>(<span class="at">estimate =</span> <span class="fl">3.0</span>, <span class="at">se =</span> <span class="fl">1.0</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">pval</span>(w)                    <span class="co"># small — rejects H0</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; [1] 0.002699796</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co"># Its complement</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>cw <span class="ot">&lt;-</span> <span class="fu">complement_test</span>(w)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="fu">pval</span>(cw)                   <span class="co"># large — fails to reject</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; [1] 0.9973002</span></span></code></pre></div>
+<p>The algebra is clean: double complement is identity.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">pval</span>(<span class="fu">complement_test</span>(<span class="fu">complement_test</span>(w)))</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; [1] 0.002699796</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">pval</span>(w)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; [1] 0.002699796</span></span></code></pre></div>
+<p>And the class hierarchy is preserved — a complemented Wald test is
+simultaneously a <code>complemented_test</code>, a
+<code>wald_test</code>, and a <code>hypothesis_test</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">class</span>(cw)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;complemented_test&quot; &quot;wald_test&quot;         &quot;hypothesis_test&quot;</span></span></code></pre></div>
+<p><strong>Connection to equivalence testing.</strong> If a Wald test
+asks “is the parameter different from the null?”, its complement asks
+“is the parameter <em>close to</em> the null?” This is exactly the logic
+of equivalence testing. In bioequivalence studies, you don’t want to
+show a drug is <em>different</em> — you want to show it’s <em>the
+same</em> (within tolerance).</p>
+</div>
+<div id="and-the-intersection" class="section level3">
+<h3>AND: The Intersection</h3>
+<p>The intersection test rejects only when <em>all</em> component tests
+reject:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Both must be significant</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">intersection_test</span>(<span class="fl">0.01</span>, <span class="fl">0.03</span>)          <span class="co"># both &lt; 0.05</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; Hypothesis test (intersection_test)</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; Test statistic: 0.03</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; P-value: 0.03</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: 2</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level: TRUE</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="fu">is_significant_at</span>(<span class="fu">intersection_test</span>(<span class="fl">0.01</span>, <span class="fl">0.03</span>), <span class="fl">0.05</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co"># One non-significant component blocks rejection</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="fu">intersection_test</span>(<span class="fl">0.01</span>, <span class="fl">0.80</span>)</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; Hypothesis test (intersection_test)</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; Test statistic: 0.8</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; P-value: 0.8</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: 2</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level: FALSE</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="fu">is_significant_at</span>(<span class="fu">intersection_test</span>(<span class="fl">0.01</span>, <span class="fl">0.80</span>), <span class="fl">0.05</span>)</span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
+<p>The p-value is simply <span class="math inline">\(\max(p_1, \ldots,
+p_k)\)</span> — the intersection rejects at level <span class="math inline">\(\alpha\)</span> if and only if every component
+rejects, which happens if and only if the largest p-value is below <span class="math inline">\(\alpha\)</span>.</p>
+<p>This is the intersection-union test (IUT; Berger, 1982). No
+multiplicity correction is needed — the max operation is inherently
+conservative.</p>
+<p><strong>Use case: bioequivalence.</strong> Bioequivalence requires
+showing a drug’s effect is both “not too low” AND “not too high”:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Drug effect estimate: 1.05, with SE = 0.08</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co"># Must show: effect &gt; 0.8 AND effect &lt; 1.25</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>t_lower <span class="ot">&lt;-</span> <span class="fu">wald_test</span>(<span class="at">estimate =</span> <span class="fl">1.05</span>, <span class="at">se =</span> <span class="fl">0.08</span>, <span class="at">null_value =</span> <span class="fl">0.8</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>t_upper <span class="ot">&lt;-</span> <span class="fu">wald_test</span>(<span class="at">estimate =</span> <span class="fl">1.05</span>, <span class="at">se =</span> <span class="fl">0.08</span>, <span class="at">null_value =</span> <span class="fl">1.25</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>bioequiv <span class="ot">&lt;-</span> <span class="fu">intersection_test</span>(t_lower, t_upper)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="fu">is_significant_at</span>(bioequiv, <span class="fl">0.05</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+</div>
+<div id="or-the-union-via-de-morgan" class="section level3">
+<h3>OR: The Union (via De Morgan)</h3>
+<p>The union test rejects when <em>any</em> component test rejects. But
+here’s the beautiful part: we don’t implement it directly. Instead, we
+<em>define</em> it through De Morgan’s law:</p>
+<p><span class="math display">\[\text{OR}(t_1, \ldots, t_k) =
+\text{NOT}(\text{AND}(\text{NOT}(t_1), \ldots,
+\text{NOT}(t_k)))\]</span></p>
+<p>The implementation IS the theorem:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># This is (essentially) the actual source code of union_test:</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>union_test <span class="ot">&lt;-</span> <span class="cf">function</span>(...) {</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="fu">complement_test</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>    <span class="fu">do.call</span>(intersection_test, <span class="fu">lapply</span>(tests, complement_test))</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  )</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>}</span></code></pre></div>
+<p>Let’s verify De Morgan’s law holds:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Three p-values</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fl">0.03</span>; p2 <span class="ot">&lt;-</span> <span class="fl">0.15</span>; p3 <span class="ot">&lt;-</span> <span class="fl">0.07</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co"># Direct union</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>ut <span class="ot">&lt;-</span> <span class="fu">union_test</span>(p1, p2, p3)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co"># Manual De Morgan construction</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>tests <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>  <span class="fu">hypothesis_test</span>(<span class="at">stat =</span> <span class="dv">0</span>, <span class="at">p.value =</span> p1, <span class="at">dof =</span> <span class="dv">1</span>),</span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>  <span class="fu">hypothesis_test</span>(<span class="at">stat =</span> <span class="dv">0</span>, <span class="at">p.value =</span> p2, <span class="at">dof =</span> <span class="dv">1</span>),</span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>  <span class="fu">hypothesis_test</span>(<span class="at">stat =</span> <span class="dv">0</span>, <span class="at">p.value =</span> p3, <span class="at">dof =</span> <span class="dv">1</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a>)</span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a>dm <span class="ot">&lt;-</span> <span class="fu">complement_test</span>(</span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a>  <span class="fu">do.call</span>(intersection_test, <span class="fu">lapply</span>(tests, complement_test))</span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a>)</span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a></span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="co"># Identical</span></span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a><span class="fu">c</span>(<span class="at">union =</span> <span class="fu">pval</span>(ut), <span class="at">de_morgan =</span> <span class="fu">pval</span>(dm))</span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a><span class="co">#&gt;     union de_morgan </span></span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a><span class="co">#&gt;      0.03      0.03</span></span></code></pre></div>
+<p>The resulting p-value is <span class="math inline">\(\min(p_1,
+\ldots, p_k)\)</span>. This falls out algebraically: complement maps
+<span class="math inline">\(p \to 1-p\)</span>, the intersection takes
+the max, and the outer complement maps back. So:</p>
+<p><span class="math display">\[1 - \max(1-p_1, \ldots, 1-p_k) =
+\min(p_1, \ldots, p_k)\]</span></p>
+<p><strong>A note on multiplicity.</strong> The uncorrected <span class="math inline">\(\min(p)\)</span> is anti-conservative. If you need
+to control the family-wise error rate, apply <code>adjust_pval()</code>
+to the component tests before combining. The raw union test is
+appropriate for screening or exploratory analysis where you want to
+detect <em>any</em> signal.</p>
+</div>
+<div id="the-full-algebra" class="section level3">
+<h3>The Full Algebra</h3>
+<p>The three operations satisfy the axioms of a Boolean algebra:</p>
+<table>
+<colgroup>
+<col width="47%" />
+<col width="52%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Statement</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Involution</td>
+<td><code>complement(complement(t)) = t</code></td>
+</tr>
+<tr class="even">
+<td>De Morgan 1</td>
+<td><code>union(a, b) = complement(intersection(complement(a), complement(b)))</code></td>
+</tr>
+<tr class="odd">
+<td>De Morgan 2</td>
+<td><code>intersection(a, b) = complement(union(complement(a), complement(b)))</code></td>
+</tr>
+</tbody>
+</table>
+<p>And they compose with the rest of the package — intersection and
+union tests are <code>hypothesis_test</code> objects, so they work with
+<code>fisher_combine()</code>, <code>adjust_pval()</code>,
+<code>pval()</code>, and everything else:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># Compose: take the union, then combine with another test</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>ut <span class="ot">&lt;-</span> <span class="fu">union_test</span>(<span class="fl">0.01</span>, <span class="fl">0.05</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>combined <span class="ot">&lt;-</span> <span class="fu">fisher_combine</span>(ut, <span class="fu">wald_test</span>(<span class="at">estimate =</span> <span class="dv">2</span>, <span class="at">se =</span> <span class="dv">1</span>))</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="fu">pval</span>(combined)</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; [1] 0.003956342</span></span></code></pre></div>
+</div>
+</div>
+<div id="test-confidence-duality" class="section level2">
+<h2>Test-Confidence Duality</h2>
+<p>There is a deep connection between hypothesis tests and confidence
+intervals: a <span class="math inline">\((1-\alpha)\)</span> confidence
+set contains exactly those null values that would <em>not</em> be
+rejected at level <span class="math inline">\(\alpha\)</span>. The
+<code>invert_test()</code> function makes this duality operational.</p>
+<p>It takes a test constructor — any function that maps a null value to
+a <code>hypothesis_test</code> — and returns the set of non-rejected
+values:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Invert a Wald test into a confidence interval</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>cs <span class="ot">&lt;-</span> <span class="fu">invert_test</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="at">test_fn =</span> <span class="cf">function</span>(theta) <span class="fu">wald_test</span>(<span class="at">estimate =</span> <span class="fl">2.5</span>, <span class="at">se =</span> <span class="fl">0.8</span>, <span class="at">null_value =</span> theta),</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  <span class="at">grid =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">5</span>, <span class="at">by =</span> <span class="fl">0.01</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>)</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>cs</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; Confidence set (95% level)</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt; Lower: 0.94</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt; Upper: 4.06</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt; Grid points in set: 313 of 501</span></span></code></pre></div>
+<p>This agrees with the analytical confidence interval (up to grid
+resolution):</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># Analytical CI from the Wald test</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="fu">confint</span>(<span class="fu">wald_test</span>(<span class="at">estimate =</span> <span class="fl">2.5</span>, <span class="at">se =</span> <span class="fl">0.8</span>))</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt;     lower     upper </span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; 0.9320288 4.0679712</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co"># Numerical CI from test inversion</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="fu">c</span>(<span class="at">lower =</span> <span class="fu">lower</span>(cs), <span class="at">upper =</span> <span class="fu">upper</span>(cs))</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt; lower.lower upper.upper </span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt;        0.94        4.06</span></span></code></pre></div>
+<p>The power of <code>invert_test()</code> is generality. The analytical
+<code>confint()</code> methods only work for specific test types (Wald,
+z-test). But <code>invert_test()</code> works with <em>any</em> test —
+including user-defined ones:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># A custom test: reject if |observation - theta| &gt; 2</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co"># (This has no analytical CI, but invert_test handles it)</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>my_test <span class="ot">&lt;-</span> <span class="cf">function</span>(theta) {</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  obs <span class="ot">&lt;-</span> <span class="fl">5.0</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="fu">hypothesis_test</span>(</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>    <span class="at">stat =</span> (obs <span class="sc">-</span> theta)<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>    <span class="at">p.value =</span> <span class="cf">if</span> (<span class="fu">abs</span>(obs <span class="sc">-</span> theta) <span class="sc">&gt;</span> <span class="dv">2</span>) <span class="fl">0.01</span> <span class="cf">else</span> <span class="fl">0.5</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>    <span class="at">dof =</span> <span class="dv">1</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>  )</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>}</span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>cs <span class="ot">&lt;-</span> <span class="fu">invert_test</span>(my_test, <span class="at">grid =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="at">by =</span> <span class="fl">0.1</span>))</span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="fu">c</span>(<span class="at">lower =</span> <span class="fu">lower</span>(cs), <span class="at">upper =</span> <span class="fu">upper</span>(cs))</span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt; lower.lower upper.upper </span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt;           3           7</span></span></code></pre></div>
+<p>This is the most SICP function in the package. It takes a
+<em>function</em> as input (the test constructor) and returns a
+structured result (the confidence set). It works because of the
+abstraction barrier: <code>invert_test()</code> only needs
+<code>pval()</code>, so any test that implements the
+<code>hypothesis_test</code> interface gets confidence sets for
+free.</p>
+</div>
+<div id="multivariate-tests" class="section level2">
+<h2>Multivariate Tests</h2>
+<p>Both <code>wald_test()</code> and <code>score_test()</code> are
+polymorphic — they accept scalar or vector inputs and dispatch
+accordingly.</p>
+<p>The multivariate Wald test uses the quadratic form:</p>
+<p><span class="math display">\[W = (\hat\theta - \theta_0)^\top
+\Sigma^{-1} (\hat\theta - \theta_0) \sim \chi^2_k\]</span></p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># Test two parameters jointly</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">2.0</span>, <span class="fl">3.0</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>V <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="fl">1.0</span>, <span class="fl">0.3</span>, <span class="fl">0.3</span>, <span class="fl">1.0</span>), <span class="dv">2</span>, <span class="dv">2</span>)  <span class="co"># correlated</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>w_joint <span class="ot">&lt;-</span> <span class="fu">wald_test</span>(<span class="at">estimate =</span> est, <span class="at">vcov =</span> V, <span class="at">null_value =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>))</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>w_joint</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt; Hypothesis test (wald_test)</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt; Test statistic: 10.3296703296703</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt; P-value: 0.00571400463027544</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: 2</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level: TRUE</span></span></code></pre></div>
+<p>When parameters are independent (diagonal covariance), the
+multivariate statistic decomposes into a sum of univariate
+statistics:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># Independent parameters: diagonal vcov</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>se1 <span class="ot">&lt;-</span> <span class="fl">0.8</span>; se2 <span class="ot">&lt;-</span> <span class="fl">1.2</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>V_diag <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">c</span>(se1<span class="sc">^</span><span class="dv">2</span>, se2<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>w_multi <span class="ot">&lt;-</span> <span class="fu">wald_test</span>(<span class="at">estimate =</span> <span class="fu">c</span>(<span class="fl">2.0</span>, <span class="fl">3.0</span>), <span class="at">vcov =</span> V_diag)</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>w1 <span class="ot">&lt;-</span> <span class="fu">wald_test</span>(<span class="at">estimate =</span> <span class="fl">2.0</span>, <span class="at">se =</span> se1)</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>w2 <span class="ot">&lt;-</span> <span class="fu">wald_test</span>(<span class="at">estimate =</span> <span class="fl">3.0</span>, <span class="at">se =</span> se2)</span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co"># The joint statistic equals the sum of individual statistics</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="fu">c</span>(<span class="at">joint =</span> <span class="fu">test_stat</span>(w_multi), <span class="at">sum =</span> <span class="fu">test_stat</span>(w1) <span class="sc">+</span> <span class="fu">test_stat</span>(w2))</span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt; joint   sum </span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt;  12.5  12.5</span></span></code></pre></div>
+<p>This decomposition breaks down when parameters are correlated —
+that’s when you need the full <code>vcov</code> matrix. The off-diagonal
+entries capture the dependence structure that individual standard errors
+miss.</p>
+</div>
+<div id="the-design-as-an-algebra" class="section level2">
+<h2>The Design as an Algebra</h2>
+<p>Stepping back, the package implements a small algebra with clear
+structure:</p>
+<pre><code>Primitives:     z_test, wald_test, lrt, score_test
+Combinators:    fisher_combine, intersection_test, union_test
+Transformers:   adjust_pval, complement_test
+Duality:        invert_test, confint
+Accessors:      pval, test_stat, dof, is_significant_at, lower, upper</code></pre>
+<p>Each layer corresponds to an SICP principle:</p>
+<table>
+<colgroup>
+<col width="18%" />
+<col width="43%" />
+<col width="37%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>SICP Principle</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Primitives</td>
+<td>Primitive expressions</td>
+<td>The four ways to test a hypothesis</td>
+</tr>
+<tr class="even">
+<td>Combinators</td>
+<td>Means of combination</td>
+<td>Build compound tests (closure property)</td>
+</tr>
+<tr class="odd">
+<td>Transformers</td>
+<td>Means of abstraction</td>
+<td>Transform tests into new tests</td>
+</tr>
+<tr class="even">
+<td>Duality</td>
+<td>Power of the abstraction barrier</td>
+<td>Any test becomes a confidence set</td>
+</tr>
+</tbody>
+</table>
+<p>The package has 18 exported functions. That’s deliberately small. The
+goal is not to provide every test, but to provide the algebraic
+primitives from which users can compose arbitrary test logic. A
+well-chosen basis is more powerful than an exhaustive catalog.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

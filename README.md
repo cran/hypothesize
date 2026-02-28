@@ -1,13 +1,23 @@
 
 # hypothesize
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18765626.svg)](https://doi.org/10.5281/zenodo.18765626)
+
 A consistent API for hypothesis testing in R, designed around principles
-from *Structure and Interpretation of Computer Programs* (SICP): -
-**Data Abstraction**: Tests are objects with a clean accessor
-interface - **Closure Property**: Combining tests yields tests -
-**Higher-Order Functions**: Transform tests into new tests
+from *Structure and Interpretation of Computer Programs* (SICP):
+
+- **Data Abstraction**: Tests are objects with a clean accessor
+  interface
+- **Closure Property**: Combining tests yields tests
+- **Higher-Order Functions**: Transform tests into new tests
 
 ## Installation
+
+``` r
+install.packages("hypothesize")
+```
+
+Or install the development version from GitHub:
 
 ``` r
 # install.packages("devtools")
@@ -103,11 +113,11 @@ tests <- list(
 )
 
 # Original p-values
-sapply(tests, pval)
+vapply(tests, pval, numeric(1))
 #> [1] 0.0124 0.0455 0.0865
 
 # Bonferroni-adjusted
-sapply(adjust_pval(tests, method = "bonferroni"), pval)
+vapply(adjust_pval(tests, method = "bonferroni"), pval, numeric(1))
 #> [1] 0.0373 0.1365 0.2594
 ```
 

@@ -1,6 +1,6 @@
 Package: hypothesize
-Title: A Consistent API for Hypothesis Testing
-Version: 0.10.0
+Title: Consistent API for Hypothesis Testing
+Version: 0.11.0
 Authors@R: 
     person("Alexander", "Towell", , "lex@metafunctor.com", role = c("aut", "cre"), comment = c(ORCID = "0000-0001-6443-9897"))
 Description: Provides a consistent API for hypothesis testing built on
@@ -12,9 +12,8 @@ Description: Provides a consistent API for hypothesis testing built on
     other packages that want to wrap their hypothesis tests in a
     consistent interface.
 Encoding: UTF-8
-Maintainer: Alexander Towell <lex@metafunctor.com>
 License: MIT + file LICENSE
-ByteCompile: true
+Depends: R (>= 3.5.0)
 Imports: stats
 URL: https://github.com/queelius/hypothesize,
         https://queelius.github.io/hypothesize/
@@ -24,8 +23,9 @@ VignetteBuilder: knitr
 RoxygenNote: 7.3.3
 Config/testthat/edition: 3
 NeedsCompilation: no
-Packaged: 2025-12-05 18:08:28 UTC; spinoza
+Packaged: 2026-02-28 13:39:08 UTC; spinoza
 Author: Alexander Towell [aut, cre] (ORCID:
     <https://orcid.org/0000-0001-6443-9897>)
+Maintainer: Alexander Towell <lex@metafunctor.com>
 Repository: CRAN
-Date/Publication: 2025-12-11 13:20:02 UTC
+Date/Publication: 2026-02-28 13:50:02 UTC

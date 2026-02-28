@@ -359,8 +359,35 @@ test_that("adjusted tests can be combined with fisher_combine", {
 
   expect_s3_class(combined, "fisher_combined_test")
   # Combined p-values should use the adjusted p-values
-  expected_stat <- -2 * sum(log(sapply(adjusted, pval)))
+  expected_stat <- -2 * sum(log(vapply(adjusted, pval, numeric(1))))
   expect_equal(test_stat(combined), expected_stat)
+})
+
+# =============================================================================
+# print method
+# =============================================================================
+
+test_that("print.hypothesis_test prints expected output", {
+  ht <- hypothesis_test(stat = 2.0, p.value = 0.05, dof = 1,
+                        superclasses = "my_test")
+  expect_output(print(ht), "Hypothesis test")
+  expect_output(print(ht), "my_test")
+  expect_output(print(ht), "Test statistic:")
+  expect_output(print(ht), "P-value:")
+  expect_output(print(ht), "Degrees of freedom:")
+  expect_output(print(ht), "Significant at 5% level:")
+})
+
+test_that("print.hypothesis_test returns x invisibly", {
+  ht <- hypothesis_test(stat = 2.0, p.value = 0.05, dof = 1)
+  result <- withVisible(print(ht))
+  expect_false(result$visible)
+  expect_identical(result$value, ht)
+})
+
+test_that("fisher_combine rejects non-numeric non-test inputs", {
+  expect_error(fisher_combine("not_a_pvalue"),
+               "must be hypothesis_test objects or numeric")
 })
 
 test_that("all test types work with is_significant_at", {
@@ -374,4 +401,402 @@ test_that("all test types work with is_significant_at", {
   expect_type(is_significant_at(w, 0.05), "logical")
   expect_type(is_significant_at(l, 0.05), "logical")
   expect_type(is_significant_at(f, 0.05), "logical")
+})
+
+# =============================================================================
+# score_test
+# =============================================================================
+
+test_that("score_test computes correct univariate statistic and p-value", {
+  s <- score_test(score = 2.0, fisher_info = 1.0)
+  expect_s3_class(s, "score_test")
+  expect_s3_class(s, "hypothesis_test")
+  expect_equal(test_stat(s), 4.0)
+  expect_equal(dof(s), 1)
+  expect_equal(pval(s), pchisq(4.0, df = 1, lower.tail = FALSE))
+})
+
+test_that("score_test stores metadata", {
+  s <- score_test(score = 1.5, fisher_info = 2.0, null_value = 3.0)
+  expect_equal(s$score, 1.5)
+  expect_equal(s$fisher_info, 2.0)
+  expect_equal(s$null_value, 3.0)
+})
+
+test_that("score_test works with all accessors", {
+  s <- score_test(score = 3.0, fisher_info = 4.0)
+  expect_type(pval(s), "double")
+  expect_type(test_stat(s), "double")
+  expect_type(dof(s), "double")
+  expect_type(is_significant_at(s, 0.05), "logical")
+  expect_output(print(s), "score_test")
+})
+
+test_that("score_test is asymptotically equivalent to wald_test", {
+  n <- 100; sigma <- 2; xbar <- 5.5; mu0 <- 5.0
+  se <- sigma / sqrt(n)
+  score_val <- n * (xbar - mu0) / sigma^2
+  info_val <- n / sigma^2
+  w <- wald_test(estimate = xbar, se = se, null_value = mu0)
+  s <- score_test(score = score_val, fisher_info = info_val)
+  expect_equal(test_stat(s), test_stat(w), tolerance = 1e-10)
+  expect_equal(pval(s), pval(w), tolerance = 1e-10)
+})
+
+test_that("score_test multivariate computes correct statistic", {
+  score_vec <- c(2.0, 1.0)
+  info_mat <- matrix(c(2.0, 0.5, 0.5, 1.0), 2, 2)
+  s <- score_test(score = score_vec, fisher_info = info_mat)
+  expected <- as.numeric(t(score_vec) %*% solve(info_mat) %*% score_vec)
+  expect_equal(test_stat(s), expected)
+  expect_equal(dof(s), 2)
+  expect_equal(pval(s), pchisq(expected, df = 2, lower.tail = FALSE))
+})
+
+test_that("score_test multivariate with diagonal matches sum of univariates", {
+  s1 <- score_test(score = 2.0, fisher_info = 1.0)
+  s2 <- score_test(score = 3.0, fisher_info = 2.0)
+  s_multi <- score_test(score = c(2.0, 3.0), fisher_info = diag(c(1.0, 2.0)))
+  expect_equal(test_stat(s_multi), test_stat(s1) + test_stat(s2), tolerance = 1e-10)
+})
+
+# =============================================================================
+# complement_test (NOT)
+# =============================================================================
+
+test_that("complement_test inverts p-value", {
+  w <- wald_test(estimate = 2.0, se = 1.0)
+  c <- complement_test(w)
+  expect_equal(pval(c), 1 - pval(w))
+})
+
+test_that("complement_test preserves class hierarchy", {
+  w <- wald_test(estimate = 2.0, se = 1.0)
+  c <- complement_test(w)
+  expect_s3_class(c, "complemented_test")
+  expect_s3_class(c, "wald_test")
+  expect_s3_class(c, "hypothesis_test")
+})
+
+test_that("complement_test stores original p-value and test", {
+  w <- wald_test(estimate = 2.0, se = 1.0)
+  c <- complement_test(w)
+  expect_equal(c$original_pval, pval(w))
+  expect_identical(c$original_test, w)
+})
+
+test_that("double complement is identity", {
+  w <- wald_test(estimate = 2.0, se = 1.0)
+  cc <- complement_test(complement_test(w))
+  expect_equal(pval(cc), pval(w), tolerance = 1e-14)
+})
+
+test_that("complement_test preserves test statistic and dof", {
+  w <- wald_test(estimate = 2.0, se = 1.0)
+  c <- complement_test(w)
+  expect_equal(test_stat(c), test_stat(w))
+  expect_equal(dof(c), dof(w))
+})
+
+test_that("complement_test works with all test types", {
+  z <- z_test(rnorm(30, 1), mu0 = 0, sigma = 1)
+  l <- lrt(null_loglik = -100, alt_loglik = -95, dof = 2)
+  s <- score_test(score = 2.0, fisher_info = 1.0)
+  f <- fisher_combine(0.01, 0.05, 0.10)
+  expect_s3_class(complement_test(z), "complemented_test")
+  expect_s3_class(complement_test(l), "complemented_test")
+  expect_s3_class(complement_test(s), "complemented_test")
+  expect_s3_class(complement_test(f), "complemented_test")
+})
+
+# =============================================================================
+# intersection_test (AND)
+# =============================================================================
+
+test_that("intersection_test p-value is max of component p-values", {
+  t1 <- wald_test(estimate = 2.0, se = 1.0)
+  t2 <- wald_test(estimate = 3.0, se = 1.0)
+  it <- intersection_test(t1, t2)
+  expect_equal(pval(it), max(pval(t1), pval(t2)))
+})
+
+test_that("intersection_test works with raw p-values", {
+  it <- intersection_test(0.01, 0.05, 0.10)
+  expect_equal(pval(it), 0.10)
+})
+
+test_that("intersection_test works with mixed inputs", {
+  w <- wald_test(estimate = 2.0, se = 1.0)
+  it <- intersection_test(w, 0.03)
+  expect_equal(pval(it), max(pval(w), 0.03))
+})
+
+test_that("intersection_test has correct class", {
+  it <- intersection_test(0.01, 0.05)
+  expect_s3_class(it, "intersection_test")
+  expect_s3_class(it, "hypothesis_test")
+})
+
+test_that("intersection_test stores metadata", {
+  it <- intersection_test(0.01, 0.05, 0.10)
+  expect_equal(it$n_tests, 3)
+  expect_equal(it$component_pvals, c(0.01, 0.05, 0.10))
+})
+
+test_that("intersection_test rejects only when ALL components reject", {
+  it <- intersection_test(0.01, 0.80)
+  expect_false(is_significant_at(it, 0.05))
+  it2 <- intersection_test(0.01, 0.02, 0.03)
+  expect_true(is_significant_at(it2, 0.05))
+})
+
+test_that("intersection_test composes with fisher_combine", {
+  it <- intersection_test(0.01, 0.02)
+  w <- wald_test(estimate = 2.0, se = 1.0)
+  combined <- fisher_combine(it, w)
+  expect_s3_class(combined, "fisher_combined_test")
+})
+
+test_that("intersection_test rejects bad inputs", {
+  expect_error(intersection_test("bad"), "must be")
+})
+
+# =============================================================================
+# union_test (OR via De Morgan)
+# =============================================================================
+
+test_that("union_test p-value is min of component p-values", {
+  t1 <- wald_test(estimate = 2.0, se = 1.0)
+  t2 <- wald_test(estimate = 0.5, se = 1.0)
+  ut <- union_test(t1, t2)
+  expect_equal(pval(ut), min(pval(t1), pval(t2)))
+})
+
+test_that("union_test works with raw p-values", {
+  ut <- union_test(0.80, 0.03, 0.50)
+  expect_equal(pval(ut), 0.03)
+})
+
+test_that("union_test has correct class", {
+  ut <- union_test(0.01, 0.05)
+  expect_s3_class(ut, "union_test")
+  expect_s3_class(ut, "hypothesis_test")
+})
+
+test_that("union_test stores metadata", {
+  ut <- union_test(0.01, 0.05, 0.10)
+  expect_equal(ut$n_tests, 3)
+  expect_equal(ut$component_pvals, c(0.01, 0.05, 0.10))
+})
+
+test_that("union_test rejects when ANY component rejects", {
+  ut <- union_test(0.80, 0.90, 0.01)
+  expect_true(is_significant_at(ut, 0.05))
+
+  ut2 <- union_test(0.80, 0.90, 0.60)
+  expect_false(is_significant_at(ut2, 0.05))
+})
+
+test_that("De Morgan: union = NOT(AND(NOT(a), NOT(b)))", {
+  p1 <- 0.03
+  p2 <- 0.15
+  p3 <- 0.07
+
+  # Direct union
+  ut <- union_test(p1, p2, p3)
+
+  # Manual De Morgan construction
+  tests <- list(
+    hypothesis_test(stat = 0, p.value = p1, dof = 1),
+    hypothesis_test(stat = 0, p.value = p2, dof = 1),
+    hypothesis_test(stat = 0, p.value = p3, dof = 1)
+  )
+  dm <- complement_test(
+    do.call(intersection_test, lapply(tests, complement_test))
+  )
+
+  expect_equal(pval(ut), pval(dm))
+})
+
+test_that("union_test composes with other operations", {
+  ut <- union_test(0.01, 0.05)
+  # Can be combined
+  combined <- fisher_combine(ut, 0.03)
+  expect_s3_class(combined, "fisher_combined_test")
+  # Can be complemented
+  ct <- complement_test(ut)
+  expect_s3_class(ct, "complemented_test")
+})
+
+# =============================================================================
+# invert_test and confidence_set
+# =============================================================================
+
+test_that("invert_test returns a confidence_set", {
+  cs <- invert_test(
+    test_fn = function(theta) wald_test(estimate = 2.5, se = 0.8, null_value = theta),
+    grid = seq(0, 5, by = 0.01)
+  )
+  expect_s3_class(cs, "confidence_set")
+})
+
+test_that("invert_test matches confint.wald_test", {
+  est <- 2.5
+  se <- 0.8
+  cs <- invert_test(
+    test_fn = function(theta) wald_test(estimate = est, se = se, null_value = theta),
+    grid = seq(-1, 6, by = 0.001),
+    alpha = 0.05
+  )
+  w <- wald_test(estimate = est, se = se)
+  ci <- confint(w, level = 0.95)
+  expect_equal(lower(cs), ci["lower"], tolerance = 0.005)
+  expect_equal(upper(cs), ci["upper"], tolerance = 0.005)
+})
+
+test_that("invert_test matches confint.z_test", {
+  set.seed(42)
+  x <- rnorm(50, mean = 10, sd = 2)
+  sigma <- 2
+  cs <- invert_test(
+    test_fn = function(mu) z_test(x, mu0 = mu, sigma = sigma),
+    grid = seq(8, 12, by = 0.001),
+    alpha = 0.05
+  )
+  z <- z_test(x, mu0 = 0, sigma = sigma)
+  ci <- confint(z, level = 0.95)
+  expect_equal(lower(cs), ci["lower"], tolerance = 0.005)
+  expect_equal(upper(cs), ci["upper"], tolerance = 0.005)
+})
+
+test_that("invert_test works with user-defined test", {
+  # Custom test: reject if |x - theta| > 2
+  my_test <- function(theta) {
+    x <- 5.0
+    stat <- (x - theta)^2
+    hypothesis_test(stat = stat, p.value = if (abs(x - theta) > 2) 0.01 else 0.5, dof = 1)
+  }
+  cs <- invert_test(test_fn = my_test, grid = seq(0, 10, by = 0.1), alpha = 0.05)
+  expect_true(lower(cs) >= 2.9)
+  expect_true(upper(cs) <= 7.1)
+})
+
+test_that("confidence_set stores metadata", {
+  test_fn <- function(theta) wald_test(estimate = 1, se = 0.5, null_value = theta)
+  cs <- invert_test(test_fn = test_fn, grid = seq(-2, 4, by = 0.1), alpha = 0.10)
+  expect_equal(cs$alpha, 0.10)
+  expect_equal(cs$level, 0.90)
+  expect_true(length(cs$set) > 0)
+})
+
+test_that("lower and upper accessors work", {
+  cs <- invert_test(
+    test_fn = function(theta) wald_test(estimate = 5, se = 1, null_value = theta),
+    grid = seq(0, 10, by = 0.01)
+  )
+  expect_true(lower(cs) < 5)
+  expect_true(upper(cs) > 5)
+  expect_true(lower(cs) < upper(cs))
+})
+
+test_that("print.confidence_set produces output", {
+  cs <- invert_test(
+    test_fn = function(theta) wald_test(estimate = 5, se = 1, null_value = theta),
+    grid = seq(0, 10, by = 0.01)
+  )
+  expect_output(print(cs), "Confidence set")
+})
+
+test_that("invert_test returns empty set when all null values rejected", {
+  # Very precise estimate far from grid
+  cs <- invert_test(
+    test_fn = function(theta) wald_test(estimate = 100, se = 0.01, null_value = theta),
+    grid = seq(0, 5, by = 0.01)
+  )
+  expect_equal(length(cs$set), 0)
+})
+
+# =============================================================================
+# wald_test multivariate extension
+# =============================================================================
+
+test_that("multivariate wald_test computes correct statistic", {
+  est <- c(2.0, 3.0)
+  V <- matrix(c(1.0, 0.3, 0.3, 1.0), 2, 2)
+  null <- c(0, 0)
+  w <- wald_test(estimate = est, vcov = V, null_value = null)
+
+  diff <- est - null
+  expected_stat <- as.numeric(t(diff) %*% solve(V) %*% diff)
+  expect_equal(test_stat(w), expected_stat)
+  expect_equal(dof(w), 2)
+  expect_equal(pval(w), pchisq(expected_stat, df = 2, lower.tail = FALSE))
+})
+
+test_that("multivariate wald_test with diagonal vcov matches sum of univariates", {
+  est <- c(2.0, 3.0)
+  se1 <- 0.8
+  se2 <- 1.2
+  V <- diag(c(se1^2, se2^2))
+
+  w_multi <- wald_test(estimate = est, vcov = V)
+  w1 <- wald_test(estimate = est[1], se = se1)
+  w2 <- wald_test(estimate = est[2], se = se2)
+
+  expect_equal(test_stat(w_multi), test_stat(w1) + test_stat(w2),
+               tolerance = 1e-10)
+})
+
+test_that("univariate wald_test still works unchanged", {
+  w <- wald_test(estimate = 2.5, se = 0.8)
+  expect_equal(test_stat(w), (2.5 / 0.8)^2)
+  expect_equal(dof(w), 1)
+  expect_true(!is.null(w$z))
+})
+
+test_that("multivariate wald_test has correct class", {
+  V <- diag(c(1, 1))
+  w <- wald_test(estimate = c(1, 2), vcov = V)
+  expect_s3_class(w, "wald_test")
+  expect_s3_class(w, "hypothesis_test")
+})
+
+test_that("wald_test rejects se and vcov together", {
+  expect_error(wald_test(estimate = 1, se = 0.5, vcov = matrix(1)),
+               "exactly one")
+})
+
+test_that("wald_test rejects neither se nor vcov", {
+  expect_error(wald_test(estimate = 1), "exactly one")
+})
+
+test_that("confint.wald_test errors on multivariate case", {
+  V <- diag(c(1, 1))
+  w <- wald_test(estimate = c(1, 2), vcov = V)
+  expect_error(confint(w), "multivariate")
+})
+
+test_that("empty confidence set prints, lower, upper work", {
+  # Test with a value far from 0 so nothing is in the CI
+  cs <- invert_test(
+    function(theta) wald_test(estimate = 100, se = 0.01, null_value = theta),
+    grid = seq(0, 1, by = 0.1)
+  )
+  expect_equal(length(cs$set), 0)
+  expect_true(is.na(lower(cs)))
+  expect_true(is.na(upper(cs)))
+  expect_output(print(cs), "Empty set")
+})
+
+test_that("fisher_combine works with a single test", {
+  result <- fisher_combine(0.05)
+  expect_s3_class(result, "hypothesis_test")
+  expect_equal(dof(result), 2)
+})
+
+test_that("intersection_test and union_test work with a single argument", {
+  it <- intersection_test(0.03)
+  expect_equal(pval(it), 0.03)
+  ut <- union_test(0.03)
+  expect_s3_class(ut, "hypothesis_test")
 })

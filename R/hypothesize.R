@@ -1,3 +1,6 @@
+#' @keywords internal
+"_PACKAGE"
+
 #' Create a Hypothesis Test Object
 #'
 #' Constructs a hypothesis test object that implements the `hypothesize` API.
@@ -71,7 +74,7 @@
 #'
 #' @seealso [lrt()], [wald_test()], [z_test()] for specific test constructors;
 #'   [pval()], [test_stat()], [dof()], [is_significant_at()] for accessors
-#' @importFrom stats pf pchisq qt qnorm
+#' @importFrom stats pchisq qnorm
 #' @export
 hypothesis_test <- function(stat, p.value, dof, superclasses = NULL, ...) {
   res <- list(stat = stat, p.value = p.value, dof = dof, ...)
@@ -82,92 +85,91 @@ hypothesis_test <- function(stat, p.value, dof, superclasses = NULL, ...) {
 #' Print method for hypothesis tests
 #' @param x a hypothesis test
 #' @param ... additional arguments
-#' @return a string representation of the hypothesis test
+#' @return Returns `x` invisibly.
+#' @examples
+#' w <- wald_test(estimate = 2.5, se = 0.8)
+#' print(w)
 #' @export
 print.hypothesis_test <- function(x, ...) {
-  cat("Hypothesis test (", class(x)[1], ")\n")
+  cat(sprintf("Hypothesis test (%s)\n", class(x)[1]))
   cat("-----------------------------\n")
-  cat("Test statistic: ", test_stat(x), "\n")
-  cat("P-value: ", pval(x), "\n")
-  cat("Degrees of freedom: ", dof(x), "\n")
-  cat("Significant at 5% level: ", is_significant_at(x, 0.05), "\n")
+  cat(sprintf("Test statistic: %s\n", test_stat(x)))
+  cat(sprintf("P-value: %s\n", pval(x)))
+  cat(sprintf("Degrees of freedom: %s\n", dof(x)))
+  cat(sprintf("Significant at 5%% level: %s\n", is_significant_at(x, 0.05)))
+  invisible(x)
 }
 
-#' Generic method for extracting the p-value from a hypothesis test
+#' Extract the p-value from a hypothesis test
 #' @param x a hypothesis test object
 #' @param ... additional arguments to pass into the method
-#' @return p-value
+#' @return Numeric p-value.
+#' @examples
+#' w <- wald_test(estimate = 2.5, se = 0.8)
+#' pval(w)
 #' @export
 pval <- function(x, ...) {
   UseMethod("pval")
 }
 
-#' p-value method for hypothesis tests
-#'
-#' @param x a hypothesis test
-#' @param ... additional arguments
-#' @return p-value
+#' @rdname pval
 #' @export
 pval.hypothesis_test <- function(x, ...) {
   x$p.value
 }
 
-#' Generic method for extracting the degrees of freedom from a hypothesis test
+#' Extract the degrees of freedom from a hypothesis test
 #' @param x a hypothesis test object
 #' @param ... additional arguments to pass into the method
-#' @return degrees of freedom
+#' @return Numeric degrees of freedom.
+#' @examples
+#' w <- wald_test(estimate = 2.5, se = 0.8)
+#' dof(w)
 #' @export
 dof <- function(x, ...) {
   UseMethod("dof")
 }
 
-#' Degrees of freedom method for hypothesis tests
-#' @param x a hypothesis test
-#' @param ... additional arguments
-#' @return degrees of freedom
+#' @rdname dof
 #' @export
 dof.hypothesis_test <- function(x, ...) {
   x$dof
 }
 
-#' Generic method for extracting the test statistic from a hypothesis test
+#' Extract the test statistic from a hypothesis test
 #' @param x a hypothesis test object
 #' @param ... additional arguments to pass into the method
-#' @return test statistic
+#' @return Numeric test statistic.
+#' @examples
+#' w <- wald_test(estimate = 2.5, se = 0.8)
+#' test_stat(w)
 #' @export
 test_stat <- function(x, ...) {
   UseMethod("test_stat")
 }
 
-#' Test statistic method for hypothesis tests
-#' @param x a hypothesis test
-#' @param ... additional arguments
-#' @return test statistic
+#' @rdname test_stat
 #' @export
 test_stat.hypothesis_test <- function(x, ...) {
   x$stat
 }
 
 
-#' Generic method for checking if a hypothesis test is significant at a given
-#' significance level.
+#' Check if a hypothesis test is significant at a given level
 #' @param x a hypothesis test object
 #' @param alpha significance level
 #' @param ... additional arguments passed to methods
-#' @return logical indicating whether the test is significant at the given
-#' significance level alpha (e.g., 0.05) or not.
+#' @return Logical indicating whether the test is significant at level
+#'   `alpha`.
+#' @examples
+#' w <- wald_test(estimate = 2.5, se = 0.8)
+#' is_significant_at(w, 0.05)
 #' @export
 is_significant_at <- function(x, alpha, ...) {
   UseMethod("is_significant_at")
 }
 
-#' Significance test for the hypothesis_test class.
-#'
-#' @param x a hypothesis test object
-#' @param alpha significance level
-#' @param ... additional arguments (ignored)
-#' @return logical indicating whether the test is significant at the given
-#' significance level alpha (e.g., 0.05) or not.
+#' @rdname is_significant_at
 #' @export
 is_significant_at.hypothesis_test <- function(x, alpha, ...) {
   pval(x) < alpha
@@ -362,25 +364,32 @@ z_test <- function(x, mu0 = 0, sigma, alternative = c("two.sided", "less", "grea
 #' Wald Test
 #'
 #' Computes the Wald test statistic and p-value for testing whether a
-#' parameter equals a hypothesized value.
+#' parameter (or parameter vector) equals a hypothesized value.
 #'
 #' @details
 #' The Wald test is a fundamental tool in statistical inference, used to test
 #' the null hypothesis \eqn{H_0: \theta = \theta_0} against the alternative
 #' \eqn{H_1: \theta \neq \theta_0}.
 #'
+#' **Univariate case** (when `se` is provided):
 #' The test is based on the asymptotic normality of maximum likelihood
 #' estimators. Under regularity conditions, if \eqn{\hat{\theta}} is the MLE
 #' with standard error \eqn{SE(\hat{\theta})}, then:
 #'
 #' \deqn{z = \frac{\hat{\theta} - \theta_0}{SE(\hat{\theta})} \sim N(0, 1)}
 #'
-#' The Wald statistic is typically reported as \eqn{W = z^2}, which follows
+#' The Wald statistic is reported as \eqn{W = z^2}, which follows
 #' a chi-squared distribution with 1 degree of freedom under \eqn{H_0}.
-#' This formulation generalizes naturally to multivariate parameters.
+#' The z-score is stored in the returned object for reference.
 #'
-#' The p-value is computed as \eqn{P(\chi^2_1 \geq W)}, giving a two-sided
-#' test. The z-score is stored in the returned object for reference.
+#' **Multivariate case** (when `vcov` is provided):
+#' For a \eqn{k}-dimensional parameter vector \eqn{\hat{\theta}} with
+#' variance-covariance matrix \eqn{\Sigma}, the Wald statistic is:
+#'
+#' \deqn{W = (\hat{\theta} - \theta_0)' \Sigma^{-1} (\hat{\theta} - \theta_0)
+#'   \sim \chi^2(k)}
+#'
+#' The p-value is computed as \eqn{P(\chi^2_k \geq W)}.
 #'
 #' @section Relationship to Other Tests:
 #' The Wald test is one of the "holy trinity" of likelihood-based tests,
@@ -389,24 +398,29 @@ z_test <- function(x, mu0 = 0, sigma, alternative = c("two.sided", "less", "grea
 #' can differ substantially in finite samples.
 #'
 #' @param estimate Numeric. The estimated parameter value \eqn{\hat{\theta}}.
-#' @param se Numeric. The standard error of the estimate, \eqn{SE(\hat{\theta})}.
+#'   A scalar for the univariate case or a vector for the multivariate case.
+#' @param se Numeric. Standard error of the estimate for the univariate case.
+#'   Mutually exclusive with `vcov`.
+#' @param vcov Numeric matrix. Variance-covariance matrix for the multivariate
+#'   case. Mutually exclusive with `se`.
 #' @param null_value Numeric. The hypothesized value \eqn{\theta_0} under the
-#'   null hypothesis. Default is 0.
+#'   null hypothesis. Default is 0. A scalar for the univariate case or a
+#'   vector of the same length as `estimate` for the multivariate case.
 #'
 #' @return A `hypothesis_test` object of subclass `wald_test` containing:
 #' \describe{
-#'   \item{stat}{The Wald statistic \eqn{W = z^2}}
-#'   \item{p.value}{Two-sided p-value from chi-squared(1) distribution}
-#'   \item{dof}{Degrees of freedom (always 1 for univariate Wald test)}
-#'   \item{z}{The z-score \eqn{(\hat{\theta} - \theta_0) / SE}}
+#'   \item{stat}{The Wald statistic \eqn{W}}
+#'   \item{p.value}{Two-sided p-value from chi-squared distribution}
+#'   \item{dof}{Degrees of freedom (1 for univariate, \eqn{k} for multivariate)}
+#'   \item{z}{The z-score (univariate case only)}
 #'   \item{estimate}{The input estimate}
-#'   \item{se}{The input standard error}
+#'   \item{se}{The input standard error (univariate case only)}
+#'   \item{vcov}{The input variance-covariance matrix (multivariate case only)}
 #'   \item{null_value}{The input null hypothesis value}
 #' }
 #'
 #' @examples
-#' # Test whether a regression coefficient differs from zero
-#' # Suppose we estimated beta = 2.5 with SE = 0.8
+#' # Univariate: test whether a regression coefficient differs from zero
 #' w <- wald_test(estimate = 2.5, se = 0.8, null_value = 0)
 #' w
 #'
@@ -417,24 +431,138 @@ z_test <- function(x, mu0 = 0, sigma, alternative = c("two.sided", "less", "grea
 #' is_significant_at(w, 0.05)
 #'
 #' # Test against a non-zero null
-#' # H0: theta = 2 vs H1: theta != 2
 #' wald_test(estimate = 2.5, se = 0.8, null_value = 2)
+#'
+#' # Multivariate: test two parameters jointly
+#' est <- c(2.0, 3.0)
+#' V <- matrix(c(1.0, 0.3, 0.3, 1.0), 2, 2)
+#' w_mv <- wald_test(estimate = est, vcov = V, null_value = c(0, 0))
+#' test_stat(w_mv)
+#' dof(w_mv)           # 2
+#' pval(w_mv)
 #'
 #' @seealso [lrt()] for likelihood ratio tests, [z_test()] for testing means
 #' @importFrom stats pchisq pnorm
 #' @export
-wald_test <- function(estimate, se, null_value = 0) {
-  z <- (estimate - null_value) / se
-  stat <- z^2
-  p.value <- pchisq(stat, df = 1, lower.tail = FALSE)
+wald_test <- function(estimate, se = NULL, vcov = NULL, null_value = 0) {
+  if (!is.null(se) && !is.null(vcov))
+    stop("Specify exactly one of 'se' (univariate) or 'vcov' (multivariate)")
+  if (is.null(se) && is.null(vcov))
+    stop("Specify exactly one of 'se' (univariate) or 'vcov' (multivariate)")
+
+  if (!is.null(vcov)) {
+    # Multivariate: W = (theta - theta0)' V^{-1} (theta - theta0) ~ chi-sq(k)
+    diff <- estimate - null_value
+    k <- length(estimate)
+    stat <- as.numeric(t(diff) %*% solve(vcov) %*% diff)
+    p.value <- pchisq(stat, df = k, lower.tail = FALSE)
+    hypothesis_test(
+      stat = stat,
+      p.value = p.value,
+      dof = k,
+      superclasses = "wald_test",
+      estimate = estimate,
+      vcov = vcov,
+      null_value = null_value
+    )
+  } else {
+    # Univariate: W = z^2 ~ chi-sq(1)
+    z <- (estimate - null_value) / se
+    stat <- z^2
+    p.value <- pchisq(stat, df = 1, lower.tail = FALSE)
+    hypothesis_test(
+      stat = stat,
+      p.value = p.value,
+      dof = 1,
+      superclasses = "wald_test",
+      z = z,
+      estimate = estimate,
+      se = se,
+      null_value = null_value
+    )
+  }
+}
+
+#' Score Test (Lagrange Multiplier Test)
+#'
+#' Computes the score test statistic and p-value for testing whether a
+#' parameter equals a hypothesized value, using the score function and
+#' Fisher information evaluated at the null.
+#'
+#' @details
+#' The score test is one of the "holy trinity" of likelihood-based tests,
+#' alongside the Wald test ([wald_test()]) and the likelihood ratio test
+#' ([lrt()]). All three are asymptotically equivalent under \eqn{H_0}, but
+#' they differ in what they require:
+#'
+#' \itemize{
+#'   \item **Wald test**: Needs the MLE and its standard error — requires
+#'     fitting the alternative model.
+#'   \item **LRT**: Needs maximized log-likelihoods under both models —
+#'     requires fitting both.
+#'   \item **Score test**: Needs only the score and information at
+#'     \eqn{\theta_0} — requires fitting only the null model.
+#' }
+#'
+#' This makes the score test computationally attractive when the null model
+#' is simple but the alternative is expensive to fit.
+#'
+#' For the univariate case:
+#' \deqn{S = \frac{U(\theta_0)^2}{I(\theta_0)} \sim \chi^2_1}
+#'
+#' For the multivariate case with \eqn{k} parameters:
+#' \deqn{S = U(\theta_0)^\top I(\theta_0)^{-1} U(\theta_0) \sim \chi^2_k}
+#'
+#' The function detects scalar vs. vector input and dispatches accordingly.
+#'
+#' @param score Numeric scalar or vector. The score function
+#'   \eqn{U(\theta_0) = \partial \ell / \partial \theta} evaluated at the
+#'   null value.
+#' @param fisher_info Numeric scalar or matrix. The Fisher information
+#'   \eqn{I(\theta_0)} evaluated at the null value.
+#' @param null_value Optional. The null hypothesis value, stored for
+#'   reference but not used in computation.
+#'
+#' @return A `hypothesis_test` object of subclass `score_test` containing:
+#' \describe{
+#'   \item{stat}{The score statistic \eqn{S}}
+#'   \item{p.value}{P-value from chi-squared distribution}
+#'   \item{dof}{Degrees of freedom (1 for univariate, \eqn{k} for multivariate)}
+#'   \item{score}{The input score value(s)}
+#'   \item{fisher_info}{The input Fisher information}
+#'   \item{null_value}{The input null hypothesis value (if provided)}
+#' }
+#'
+#' @examples
+#' # Univariate score test
+#' score_test(score = 2, fisher_info = 2)
+#'
+#' # Compare the trinity on the same problem
+#' score_test(score = 2, fisher_info = 2)
+#' wald_test(estimate = 6, se = sqrt(6/10), null_value = 5)
+#'
+#' # Multivariate
+#' score_test(score = c(1, 2), fisher_info = diag(c(1, 1)))
+#'
+#' @seealso [wald_test()], [lrt()] for the other members of the trinity
+#' @importFrom stats pchisq
+#' @export
+score_test <- function(score, fisher_info, null_value = NULL) {
+  if (is.matrix(fisher_info)) {
+    k <- length(score)
+    stat <- as.numeric(t(score) %*% solve(fisher_info) %*% score)
+  } else {
+    k <- 1
+    stat <- score^2 / fisher_info
+  }
+  p.value <- pchisq(stat, df = k, lower.tail = FALSE)
   hypothesis_test(
     stat = stat,
     p.value = p.value,
-    dof = 1,
-    superclasses = "wald_test",
-    z = z,
-    estimate = estimate,
-    se = se,
+    dof = k,
+    superclasses = "score_test",
+    score = score,
+    fisher_info = fisher_info,
     null_value = null_value
   )
 }
@@ -518,7 +646,7 @@ fisher_combine <- function(...) {
   inputs <- list(...)
 
   # Extract p-values from hypothesis_test objects or use raw numerics
-  pvals <- sapply(inputs, function(x) {
+  pvals <- vapply(inputs, function(x) {
     if (inherits(x, "hypothesis_test")) {
       pval(x)
     } else if (is.numeric(x) && length(x) == 1) {
@@ -526,7 +654,7 @@ fisher_combine <- function(...) {
     } else {
       stop("Arguments must be hypothesis_test objects or numeric p-values")
     }
-  })
+  }, numeric(1))
 
   # Validate p-values
   if (any(pvals <= 0 | pvals > 1)) {
@@ -607,6 +735,10 @@ confint.hypothesis_test <- function(object, parm = NULL, level = 0.95, ...) {
 #' @rdname confint.hypothesis_test
 #' @export
 confint.wald_test <- function(object, parm = NULL, level = 0.95, ...) {
+  if (is.null(object$se)) {
+    stop("confint() is not supported for multivariate Wald tests. ",
+         "Use invert_test() for multivariate confidence regions.")
+  }
   alpha <- 1 - level
   z_crit <- qnorm(1 - alpha / 2)
   estimate <- object$estimate
@@ -711,12 +843,12 @@ confint.z_test <- function(object, parm = NULL, level = 0.95, ...) {
 #'
 #' # BH (FDR) correction - n is inferred from list length
 #' adjusted <- adjust_pval(tests, method = "BH")
-#' sapply(adjusted, pval)  # Adjusted p-values
+#' vapply(adjusted, pval, numeric(1))  # Adjusted p-values
 #'
 #' # Compare methods
-#' sapply(tests, pval)  # Original
-#' sapply(adjust_pval(tests, method = "bonferroni"), pval)  # Conservative
-#' sapply(adjust_pval(tests, method = "BH"), pval)  # Less conservative
+#' vapply(tests, pval, numeric(1))  # Original
+#' vapply(adjust_pval(tests, method = "bonferroni"), pval, numeric(1))
+#' vapply(adjust_pval(tests, method = "BH"), pval, numeric(1))
 #'
 #' @seealso [stats::p.adjust()] for the underlying adjustment,
 #'   [fisher_combine()] for combining (not adjusting) p-values
@@ -727,7 +859,7 @@ adjust_pval <- function(x, method = "bonferroni", n = NULL) {
 
   if (is.list(x) && !inherits(x, "hypothesis_test")) {
     if (is.null(n)) n <- length(x)
-    pvals <- sapply(x, pval)
+    pvals <- vapply(x, pval, numeric(1))
     adjusted_pvals <- p.adjust(pvals, method = method, n = n)
 
     mapply(function(test, adj_p, orig_p) {
@@ -760,4 +892,354 @@ adjust_pval <- function(x, method = "bonferroni", n = NULL) {
       n_tests = n
     )
   }
+}
+
+#' Complement a Hypothesis Test (NOT)
+#'
+#' Negates a hypothesis test by transforming its p-value: \eqn{p \to 1 - p}.
+#' The complement test rejects when the original test fails to reject.
+#'
+#' @details
+#' The complement is the NOT operation in the Boolean algebra of hypothesis
+#' tests. Together with [intersection_test()] (AND) and [union_test()] (OR),
+#' it forms a complete algebra where De Morgan's laws hold by construction.
+#'
+#' @section Connection to Equivalence Testing:
+#' If the original test checks "is \eqn{\theta} different from
+#' \eqn{\theta_0}?" (rejecting when the difference is large), the
+#' complement checks "is \eqn{\theta} close to \eqn{\theta_0}?"
+#' (rejecting when the difference is small). This connects to the
+#' Two One-Sided Tests (TOST) procedure used in bioequivalence studies.
+#'
+#' @section Algebraic Properties:
+#' \itemize{
+#'   \item Double complement is identity:
+#'     `complement_test(complement_test(t))` has the same p-value as `t`
+#'   \item De Morgan's law:
+#'     `union_test(a, b) = complement_test(intersection_test(complement_test(a), complement_test(b)))`
+#' }
+#'
+#' @param test A `hypothesis_test` object.
+#'
+#' @return A `hypothesis_test` object with `"complemented_test"` prepended
+#'   to the class vector. The original class hierarchy is preserved.
+#' \describe{
+#'   \item{original_pval}{The pre-complement p-value}
+#'   \item{original_test}{The input test object}
+#' }
+#'
+#' @examples
+#' w <- wald_test(estimate = 3.0, se = 1.0)
+#' pval(w)                  # small
+#' pval(complement_test(w)) # large
+#'
+#' # Double complement recovers the original
+#' pval(complement_test(complement_test(w))) == pval(w)
+#'
+#' @seealso [intersection_test()], [union_test()]
+#' @export
+complement_test <- function(test) {
+  hypothesis_test(
+    stat = test_stat(test),
+    p.value = 1 - pval(test),
+    dof = dof(test),
+    superclasses = c("complemented_test", class(test)),
+    original_pval = pval(test),
+    original_test = test
+  )
+}
+
+#' Intersection Test (AND)
+#'
+#' Combines hypothesis tests using the AND rule: rejects only when ALL
+#' component tests reject.
+#'
+#' @details
+#' The p-value is \eqn{\max(p_1, \ldots, p_k)} — the intersection rejects
+#' at level \eqn{\alpha} if and only if every component p-value is below
+#' \eqn{\alpha}.
+#'
+#' This is the intersection-union test (IUT; Berger, 1982). No multiplicity
+#' correction is needed — the max is inherently conservative.
+#'
+#' @section Use Case --- Bioequivalence:
+#' Bioequivalence requires showing a drug's effect is both "not too low"
+#' AND "not too high". This is naturally an intersection test.
+#'
+#' @section Boolean Algebra:
+#' Together with [complement_test()] (NOT) and [union_test()] (OR), this
+#' forms a complete Boolean algebra. De Morgan's law holds by construction:
+#' `union_test(a, b) = complement_test(intersection_test(complement_test(a), complement_test(b)))`
+#'
+#' @param ... `hypothesis_test` objects or numeric p-values.
+#'
+#' @return A `hypothesis_test` of subclass `intersection_test` with fields
+#'   `n_tests` and `component_pvals`.
+#'
+#' @examples
+#' # All must reject for intersection to reject
+#' intersection_test(0.01, 0.03, 0.04)  # significant
+#' intersection_test(0.01, 0.80)         # not significant
+#'
+#' @seealso [union_test()], [complement_test()], [fisher_combine()]
+#' @export
+intersection_test <- function(...) {
+  inputs <- list(...)
+  pvals <- vapply(inputs, function(x) {
+    if (inherits(x, "hypothesis_test")) pval(x)
+    else if (is.numeric(x) && length(x) == 1) x
+    else stop("Arguments must be hypothesis_test objects or numeric p-values")
+  }, numeric(1))
+  k <- length(pvals)
+  p.value <- max(pvals)
+  hypothesis_test(
+    stat = p.value,
+    p.value = p.value,
+    dof = k,
+    superclasses = "intersection_test",
+    n_tests = k,
+    component_pvals = pvals
+  )
+}
+
+#' Union Test (OR via De Morgan's Law)
+#'
+#' Combines hypothesis tests using the OR rule: rejects when ANY component
+#' test rejects.
+#'
+#' @details
+#' The union test implements the OR operation in the Boolean algebra of
+#' hypothesis tests. It is defined via De Morgan's law:
+#'
+#' \deqn{\text{union}(t_1, \ldots, t_k) =
+#'   \text{NOT}(\text{AND}(\text{NOT}(t_1), \ldots, \text{NOT}(t_k)))}
+#'
+#' This is not an approximation --- it is the definition. The implementation
+#' is literally the De Morgan law applied to [complement_test()] and
+#' [intersection_test()].
+#'
+#' The resulting p-value is \eqn{\min(p_1, \ldots, p_k)}.
+#'
+#' @section Multiplicity Warning:
+#' The uncorrected \eqn{\min(p)} is anti-conservative when testing multiple
+#' hypotheses. If you need to control the family-wise error rate, apply
+#' [adjust_pval()] to the component tests before combining, or use
+#' [fisher_combine()] which pools evidence differently.
+#'
+#' The raw union test is appropriate when you genuinely want to reject a
+#' global null if any sub-hypothesis is false, without multiplicity
+#' correction --- for example, in screening or exploratory analysis.
+#'
+#' @section Boolean Algebra:
+#' Together with [intersection_test()] (AND) and [complement_test()] (NOT),
+#' this forms a complete Boolean algebra over hypothesis tests:
+#'
+#' \itemize{
+#'   \item AND: [intersection_test()] --- reject when all reject
+#'   \item OR: `union_test()` --- reject when any rejects
+#'   \item NOT: [complement_test()] --- reject when original fails to reject
+#' }
+#'
+#' De Morgan's laws hold by construction:
+#' \itemize{
+#'   \item `union(a, b) = NOT(AND(NOT(a), NOT(b)))`
+#'   \item `intersection(a, b) = NOT(OR(NOT(a), NOT(b)))`
+#' }
+#'
+#' @param ... `hypothesis_test` objects or numeric p-values to combine.
+#'
+#' @return A `hypothesis_test` object of subclass `union_test` containing:
+#' \describe{
+#'   \item{stat}{The minimum p-value (used as the test statistic)}
+#'   \item{p.value}{\eqn{\min(p_1, \ldots, p_k)}}
+#'   \item{dof}{Number of component tests}
+#'   \item{n_tests}{Number of tests combined}
+#'   \item{component_pvals}{Vector of individual p-values}
+#' }
+#'
+#' @examples
+#' # Screen three biomarkers: reject if ANY is significant
+#' t1 <- wald_test(estimate = 0.5, se = 0.3)
+#' t2 <- wald_test(estimate = 2.1, se = 0.8)
+#' t3 <- wald_test(estimate = 1.0, se = 0.4)
+#' union_test(t1, t2, t3)
+#'
+#' # De Morgan's law in action
+#' a <- wald_test(estimate = 2.0, se = 1.0)
+#' b <- wald_test(estimate = 1.5, se = 0.8)
+#' # These are equivalent:
+#' pval(union_test(a, b))
+#' pval(complement_test(intersection_test(complement_test(a), complement_test(b))))
+#'
+#' @seealso [intersection_test()] for AND, [complement_test()] for NOT,
+#'   [fisher_combine()] for evidence pooling
+#' @export
+union_test <- function(...) {
+  inputs <- list(...)
+
+  # Wrap raw p-values as hypothesis_test objects for complement_test
+  tests <- lapply(inputs, function(x) {
+    if (inherits(x, "hypothesis_test")) x
+    else if (is.numeric(x) && length(x) == 1)
+      hypothesis_test(stat = NA_real_, p.value = x, dof = NA_real_)
+    else stop("Arguments must be hypothesis_test objects or numeric p-values")
+  })
+
+  # De Morgan: OR(a, b, ...) = NOT(AND(NOT(a), NOT(b), ...))
+  result <- complement_test(
+    do.call(intersection_test, lapply(tests, complement_test))
+  )
+
+  # Extract component p-values for metadata
+  pvals <- vapply(tests, pval, numeric(1))
+
+  # Rewrap with union_test class and metadata
+  hypothesis_test(
+    stat = pval(result),
+    p.value = pval(result),
+    dof = length(pvals),
+    superclasses = "union_test",
+    n_tests = length(pvals),
+    component_pvals = pvals
+  )
+}
+
+#' Invert a Test into a Confidence Set (Test-Confidence Duality)
+#'
+#' Takes a test constructor function and returns the confidence set: the set
+#' of null values that are not rejected at level \eqn{\alpha}.
+#'
+#' @details
+#' Hypothesis tests and confidence sets are dual: a \eqn{(1-\alpha)}
+#' confidence set contains exactly those parameter values \eqn{\theta_0}
+#' for which the test of \eqn{H_0: \theta = \theta_0} would not reject at
+#' level \eqn{\alpha}. This function makes that duality operational.
+#'
+#' `invert_test` is the most general confidence set constructor in the
+#' package. Any test — including user-defined tests — can be inverted. The
+#' specialized [confint()] methods for `wald_test` and `z_test` give exact
+#' analytical intervals; `invert_test` gives numerical intervals for
+#' arbitrary tests at the cost of a grid search.
+#'
+#' @section Higher-Order Function (SICP Principle):
+#' This function takes a **function** as input (`test_fn`) and returns a
+#' structured result. It demonstrates the power of the `hypothesis_test`
+#' abstraction: because all tests implement the same interface (`pval()`),
+#' `invert_test` can work with any test without knowing its internals.
+#'
+#' @param test_fn A function that takes a single numeric argument (the
+#'   hypothesized null value) and returns a `hypothesis_test` object.
+#' @param grid Numeric vector of candidate null values to test.
+#' @param alpha Numeric. Significance level (default 0.05). The confidence
+#'   level is \eqn{1 - \alpha}.
+#'
+#' @return An S3 object of class `confidence_set` containing:
+#' \describe{
+#'   \item{set}{Numeric vector of non-rejected null values}
+#'   \item{alpha}{The significance level used}
+#'   \item{level}{The confidence level (\eqn{1 - \alpha})}
+#'   \item{test_fn}{The input test function}
+#'   \item{grid}{The input grid}
+#' }
+#'
+#' @examples
+#' # Invert a Wald test to get a confidence interval
+#' cs <- invert_test(
+#'   test_fn = function(theta) wald_test(estimate = 2.5, se = 0.8, null_value = theta),
+#'   grid = seq(0, 5, by = 0.01)
+#' )
+#' cs
+#' lower(cs)
+#' upper(cs)
+#'
+#' # Compare with the analytical confint (should agree up to grid resolution)
+#' confint(wald_test(estimate = 2.5, se = 0.8))
+#'
+#' # Invert ANY user-defined test — no special support needed
+#' my_test <- function(theta) {
+#'   stat <- (5.0 - theta)^2 / 2
+#'   hypothesis_test(stat = stat,
+#'     p.value = pchisq(stat, df = 1, lower.tail = FALSE), dof = 1)
+#' }
+#' invert_test(my_test, grid = seq(0, 10, by = 0.01))
+#'
+#' @seealso [confint.wald_test()], [confint.z_test()] for analytical CIs
+#' @export
+invert_test <- function(test_fn, grid, alpha = 0.05) {
+  pvals <- vapply(grid, function(theta) pval(test_fn(theta)), numeric(1))
+  non_rejected <- grid[pvals >= alpha]
+  structure(
+    list(
+      set = non_rejected,
+      alpha = alpha,
+      level = 1 - alpha,
+      test_fn = test_fn,
+      grid = grid
+    ),
+    class = "confidence_set"
+  )
+}
+
+#' Print method for confidence sets
+#' @param x a confidence_set object
+#' @param ... additional arguments (ignored)
+#' @return Returns `x` invisibly.
+#' @examples
+#' cs <- invert_test(
+#'   function(theta) wald_test(estimate = 5, se = 1.2, null_value = theta),
+#'   grid = seq(0, 10, by = 0.1)
+#' )
+#' print(cs)
+#' @export
+print.confidence_set <- function(x, ...) {
+  cat(sprintf("Confidence set (%.0f%% level)\n", x$level * 100))
+  cat("-----------------------------\n")
+  if (length(x$set) == 0) {
+    cat("Empty set (all null values rejected)\n")
+  } else {
+    cat(sprintf("Lower: %s\n", min(x$set)))
+    cat(sprintf("Upper: %s\n", max(x$set)))
+    cat(sprintf("Grid points in set: %s of %s\n", length(x$set), length(x$grid)))
+  }
+  invisible(x)
+}
+
+#' Extract the lower bound of a confidence set
+#' @param x a confidence_set object
+#' @param ... additional arguments (ignored)
+#' @return Named numeric scalar with the lower bound.
+#' @examples
+#' cs <- invert_test(
+#'   function(theta) wald_test(estimate = 5, se = 1.2, null_value = theta),
+#'   grid = seq(0, 10, by = 0.1)
+#' )
+#' lower(cs)
+#' @export
+lower <- function(x, ...) UseMethod("lower")
+
+#' @rdname lower
+#' @export
+lower.confidence_set <- function(x, ...) {
+  if (length(x$set) == 0) return(c(lower = NA_real_))
+  c(lower = min(x$set))
+}
+
+#' Extract the upper bound of a confidence set
+#' @param x a confidence_set object
+#' @param ... additional arguments (ignored)
+#' @return Named numeric scalar with the upper bound.
+#' @examples
+#' cs <- invert_test(
+#'   function(theta) wald_test(estimate = 5, se = 1.2, null_value = theta),
+#'   grid = seq(0, 10, by = 0.1)
+#' )
+#' upper(cs)
+#' @export
+upper <- function(x, ...) UseMethod("upper")
+
+#' @rdname upper
+#' @export
+upper.confidence_set <- function(x, ...) {
+  if (length(x$set) == 0) return(c(upper = NA_real_))
+  c(upper = max(x$set))
 }

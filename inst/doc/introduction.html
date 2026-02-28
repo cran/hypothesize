@@ -385,12 +385,12 @@ deviation is known:</p>
 <span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co"># Test H0: mu = 100 vs H1: mu != 100</span></span>
 <span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">z_test</span>(weights, <span class="at">mu0 =</span> <span class="dv">100</span>, <span class="at">sigma =</span> <span class="dv">5</span>)</span>
 <span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>z</span>
-<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; Hypothesis test ( z_test )</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; Hypothesis test (z_test)</span></span>
 <span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
-<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; Test statistic:  2.566556 </span></span>
-<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; P-value:  0.01027141 </span></span>
-<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom:  Inf </span></span>
-<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level:  TRUE</span></span></code></pre></div>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; Test statistic: 2.56655579576749</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; P-value: 0.0102714098873407</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: Inf</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level: TRUE</span></span></code></pre></div>
 <p>We can extract components:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">test_stat</span>(z)   <span class="co"># The z-statistic</span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; [1] 2.566556</span></span>
@@ -408,12 +408,12 @@ whether the true parameter equals a hypothesized value:</p>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co"># Test H0: beta = 0 (no effect) vs H1: beta != 0</span></span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">wald_test</span>(<span class="at">estimate =</span> <span class="fl">2.3</span>, <span class="at">se =</span> <span class="fl">0.8</span>, <span class="at">null_value =</span> <span class="dv">0</span>)</span>
 <span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>w</span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; Hypothesis test ( wald_test )</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; Hypothesis test (wald_test)</span></span>
 <span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; Test statistic:  8.265625 </span></span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; P-value:  0.004040275 </span></span>
-<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom:  1 </span></span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level:  TRUE</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; Test statistic: 8.265625</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; P-value: 0.00404027497989201</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: 1</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level: TRUE</span></span>
 <span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a></span>
 <span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="fu">is_significant_at</span>(w, <span class="fl">0.05</span>)</span>
 <span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
@@ -435,12 +435,12 @@ likelihoods:</p>
 <span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a></span>
 <span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">lrt</span>(<span class="at">null_loglik =</span> <span class="sc">-</span><span class="dv">250</span>, <span class="at">alt_loglik =</span> <span class="sc">-</span><span class="dv">240</span>, <span class="at">dof =</span> <span class="dv">3</span>)</span>
 <span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>test</span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; Hypothesis test ( likelihood_ratio_test )</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; Hypothesis test (likelihood_ratio_test)</span></span>
 <span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; Test statistic:  20 </span></span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; P-value:  0.0001697424 </span></span>
-<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom:  3 </span></span>
-<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level:  TRUE</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; Test statistic: 20</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; P-value: 0.000169742435552826</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: 3</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level: TRUE</span></span>
 <span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a></span>
 <span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co"># Is the more complex model justified?</span></span>
 <span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="fu">is_significant_at</span>(test, <span class="fl">0.05</span>)</span>
@@ -486,12 +486,12 @@ combining hypothesis tests yields a hypothesis test.</p>
 <span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a></span>
 <span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>combined <span class="ot">&lt;-</span> <span class="fu">fisher_combine</span>(p1, p2, p3)</span>
 <span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>combined</span>
-<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; Hypothesis test ( fisher_combined_test )</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; Hypothesis test (fisher_combined_test)</span></span>
 <span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
-<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; Test statistic:  14.91881 </span></span>
-<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt; P-value:  0.02089771 </span></span>
-<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom:  6 </span></span>
-<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level:  TRUE</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; Test statistic: 14.9188057945368</span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt; P-value: 0.0208977112449541</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: 6</span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level: TRUE</span></span>
 <span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a></span>
 <span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="fu">is_significant_at</span>(combined, <span class="fl">0.05</span>)</span>
 <span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
@@ -501,12 +501,12 @@ combining hypothesis tests yields a hypothesis test.</p>
 <span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>t3 <span class="ot">&lt;-</span> <span class="fu">wald_test</span>(<span class="at">estimate =</span> <span class="fl">1.5</span>, <span class="at">se =</span> <span class="fl">1.0</span>)</span>
 <span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a></span>
 <span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="fu">fisher_combine</span>(t1, t2, t3)</span>
-<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; Hypothesis test ( fisher_combined_test )</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; Hypothesis test (fisher_combined_test)</span></span>
 <span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
-<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; Test statistic:  12.07678 </span></span>
-<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt; P-value:  0.06027762 </span></span>
-<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom:  6 </span></span>
-<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level:  FALSE</span></span></code></pre></div>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; Test statistic: 12.0767833215837</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt; P-value: 0.0602776209085376</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: 6</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level: FALSE</span></span></code></pre></div>
 <p>Because the result is itself a <code>hypothesis_test</code>, you can
 use all the same methods on it:</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>combined <span class="ot">&lt;-</span> <span class="fu">fisher_combine</span>(<span class="fl">0.05</span>, <span class="fl">0.10</span>, <span class="fl">0.15</span>)</span>
@@ -532,17 +532,17 @@ adjusting their p-values:</p>
 <span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>)</span>
 <span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a></span>
 <span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co"># Original p-values</span></span>
-<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="fu">sapply</span>(tests, pval)</span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="fu">vapply</span>(tests, pval, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
 <span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt; [1] 0.01241933 0.04550026 0.08647627 0.26058903 0.05625037</span></span>
 <span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a></span>
 <span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="co"># Bonferroni-adjusted p-values</span></span>
 <span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a>adjusted <span class="ot">&lt;-</span> <span class="fu">adjust_pval</span>(tests, <span class="at">method =</span> <span class="st">&quot;bonferroni&quot;</span>)</span>
-<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="fu">sapply</span>(adjusted, pval)</span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="fu">vapply</span>(adjusted, pval, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
 <span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a><span class="co">#&gt; [1] 0.06209665 0.22750132 0.43238133 1.00000000 0.28125183</span></span>
 <span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a></span>
 <span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a><span class="co"># Less conservative: Benjamini-Hochberg (FDR control)</span></span>
 <span id="cb12-20"><a href="#cb12-20" tabindex="-1"></a>adjusted_bh <span class="ot">&lt;-</span> <span class="fu">adjust_pval</span>(tests, <span class="at">method =</span> <span class="st">&quot;BH&quot;</span>)</span>
-<span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a><span class="fu">sapply</span>(adjusted_bh, pval)</span>
+<span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a><span class="fu">vapply</span>(adjusted_bh, pval, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
 <span id="cb12-22"><a href="#cb12-22" tabindex="-1"></a><span class="co">#&gt; [1] 0.06209665 0.09375061 0.10809533 0.26058903 0.09375061</span></span></code></pre></div>
 <p>The adjusted tests retain all original properties:</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>adj <span class="ot">&lt;-</span> adjusted[[<span class="dv">1</span>]]</span>
@@ -557,12 +557,12 @@ naturally:</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># First adjust, then combine</span></span>
 <span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>adjusted <span class="ot">&lt;-</span> <span class="fu">adjust_pval</span>(tests[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="at">method =</span> <span class="st">&quot;bonferroni&quot;</span>)</span>
 <span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="fu">fisher_combine</span>(adjusted[[<span class="dv">1</span>]], adjusted[[<span class="dv">2</span>]], adjusted[[<span class="dv">3</span>]])</span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; Hypothesis test ( fisher_combined_test )</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; Hypothesis test (fisher_combined_test)</span></span>
 <span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt; Test statistic:  13.26117 </span></span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt; P-value:  0.03907096 </span></span>
-<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom:  6 </span></span>
-<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level:  TRUE</span></span></code></pre></div>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt; Test statistic: 13.2611733477767</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt; P-value: 0.0390709637868279</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: 6</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level: TRUE</span></span></code></pre></div>
 </div>
 <div id="extending-the-package" class="section level2">
 <h2>Extending the Package</h2>
@@ -590,12 +590,12 @@ new test types:</p>
 <span id="cb15-20"><a href="#cb15-20" tabindex="-1"></a>  <span class="at">expected =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">40</span>, <span class="dv">20</span>)</span>
 <span id="cb15-21"><a href="#cb15-21" tabindex="-1"></a>)</span>
 <span id="cb15-22"><a href="#cb15-22" tabindex="-1"></a>result</span>
-<span id="cb15-23"><a href="#cb15-23" tabindex="-1"></a><span class="co">#&gt; Hypothesis test ( chisq_gof_test )</span></span>
+<span id="cb15-23"><a href="#cb15-23" tabindex="-1"></a><span class="co">#&gt; Hypothesis test (chisq_gof_test)</span></span>
 <span id="cb15-24"><a href="#cb15-24" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
-<span id="cb15-25"><a href="#cb15-25" tabindex="-1"></a><span class="co">#&gt; Test statistic:  1.25 </span></span>
-<span id="cb15-26"><a href="#cb15-26" tabindex="-1"></a><span class="co">#&gt; P-value:  0.5352614 </span></span>
-<span id="cb15-27"><a href="#cb15-27" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom:  2 </span></span>
-<span id="cb15-28"><a href="#cb15-28" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level:  FALSE</span></span>
+<span id="cb15-25"><a href="#cb15-25" tabindex="-1"></a><span class="co">#&gt; Test statistic: 1.25</span></span>
+<span id="cb15-26"><a href="#cb15-26" tabindex="-1"></a><span class="co">#&gt; P-value: 0.53526142851899</span></span>
+<span id="cb15-27"><a href="#cb15-27" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: 2</span></span>
+<span id="cb15-28"><a href="#cb15-28" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level: FALSE</span></span>
 <span id="cb15-29"><a href="#cb15-29" tabindex="-1"></a></span>
 <span id="cb15-30"><a href="#cb15-30" tabindex="-1"></a><span class="co"># It works with all the standard functions</span></span>
 <span id="cb15-31"><a href="#cb15-31" tabindex="-1"></a><span class="fu">pval</span>(result)</span>
@@ -628,8 +628,8 @@ extensible framework for hypothesis testing:</p>
 <td>Data abstraction</td>
 </tr>
 <tr class="even">
-<td><code>z_test()</code>, <code>wald_test()</code>,
-<code>lrt()</code></td>
+<td><code>z_test()</code>, <code>wald_test()</code>, <code>lrt()</code>,
+<code>score_test()</code></td>
 <td>Primitive tests</td>
 <td>Building blocks</td>
 </tr>
@@ -645,19 +645,26 @@ extensible framework for hypothesis testing:</p>
 <td>Closure property</td>
 </tr>
 <tr class="odd">
-<td><code>adjust_pval()</code></td>
+<td><code>intersection_test()</code>, <code>union_test()</code></td>
+<td>Boolean AND/OR</td>
+<td>Closure property</td>
+</tr>
+<tr class="even">
+<td><code>adjust_pval()</code>, <code>complement_test()</code></td>
 <td>Transform tests</td>
 <td>Higher-order functions</td>
 </tr>
-<tr class="even">
-<td><code>confint()</code></td>
-<td>Extract CI</td>
+<tr class="odd">
+<td><code>confint()</code>, <code>invert_test()</code></td>
+<td>Extract CI / confidence set</td>
 <td>Duality</td>
 </tr>
 </tbody>
 </table>
 <p>This design makes hypothesis testing composable, extensible, and easy
-to reason about.</p>
+to reason about. See <code>vignette(&quot;boolean-algebra&quot;)</code> for the
+full Boolean algebra of hypothesis tests, De Morgan’s laws, and the
+test-confidence duality.</p>
 </div>
 
 
