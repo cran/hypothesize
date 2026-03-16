@@ -427,24 +427,31 @@ with 1 df:</p>
 <div id="the-likelihood-ratio-test-comparing-models" class="section level3">
 <h3>The Likelihood Ratio Test: Comparing Models</h3>
 <p>The LRT compares nested models by examining the ratio of their
-likelihoods:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Suppose we fit two models:</span></span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co"># Null model (simpler): log-likelihood = -250</span></span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co"># Alt model (complex):  log-likelihood = -240</span></span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co"># The alt model has 3 extra parameters</span></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">lrt</span>(<span class="at">null_loglik =</span> <span class="sc">-</span><span class="dv">250</span>, <span class="at">alt_loglik =</span> <span class="sc">-</span><span class="dv">240</span>, <span class="at">dof =</span> <span class="dv">3</span>)</span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>test</span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; Hypothesis test (likelihood_ratio_test)</span></span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; Test statistic: 20</span></span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; P-value: 0.000169742435552826</span></span>
-<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: 3</span></span>
-<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level: TRUE</span></span>
-<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a></span>
-<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co"># Is the more complex model justified?</span></span>
-<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="fu">is_significant_at</span>(test, <span class="fl">0.05</span>)</span>
-<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+likelihoods. You can pass raw log-likelihood values, or use standard
+<code>logLik</code> objects from any fitted model:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># From raw log-likelihoods (specify dof manually)</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">lrt</span>(<span class="at">null_loglik =</span> <span class="sc">-</span><span class="dv">250</span>, <span class="at">alt_loglik =</span> <span class="sc">-</span><span class="dv">240</span>, <span class="at">dof =</span> <span class="dv">3</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>test</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; Hypothesis test (likelihood_ratio_test)</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; Test statistic: 20</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; P-value: 0.000169742435552826</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: 3</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level: TRUE</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co"># Or from fitted models -- dof is derived automatically</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">50</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> x <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">5</span>)</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>m0 <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> <span class="dv">1</span>)       <span class="co"># intercept only</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x)       <span class="co"># add slope</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="fu">lrt</span>(<span class="fu">logLik</span>(m0), <span class="fu">logLik</span>(m1))</span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt; Hypothesis test (likelihood_ratio_test)</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt; -----------------------------</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt; Test statistic: 203.015531891017</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; P-value: 4.58985868918993e-46</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: 1</span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt; Significant at 5% level: TRUE</span></span></code></pre></div>
 </div>
 </div>
 <div id="duality-tests-and-confidence-intervals" class="section level2">

@@ -212,12 +212,15 @@ is_significant_at.hypothesis_test <- function(x, alpha, ...) {
 #' All three are asymptotically equivalent under \eqn{H_0}, but the LRT is
 #' often preferred because it is invariant to reparameterization.
 #'
-#' @param null_loglik Numeric. The maximized log-likelihood under the null
-#'   (simpler) model.
-#' @param alt_loglik Numeric. The maximized log-likelihood under the
-#'   alternative (more complex) model.
+#' @param null_loglik The log-likelihood under the null (simpler) model.
+#'   Either a numeric scalar or a `logLik` object (as returned by
+#'   [stats::logLik()]).
+#' @param alt_loglik The log-likelihood under the alternative (more complex)
+#'   model. Either a numeric scalar or a `logLik` object.
 #' @param dof Positive integer. Degrees of freedom, typically the difference
-#'   in the number of free parameters between models.
+#'   in the number of free parameters between models. When both
+#'   `null_loglik` and `alt_loglik` are `logLik` objects, `dof` is
+#'   computed automatically from their `df` attributes and may be omitted.
 #'
 #' @return A `hypothesis_test` object of subclass `likelihood_ratio_test`
 #'   containing:
@@ -226,12 +229,12 @@ is_significant_at.hypothesis_test <- function(x, alpha, ...) {
 #'   \item{p.value}{P-value from chi-squared distribution with `dof` degrees
 #'     of freedom}
 #'   \item{dof}{The degrees of freedom}
-#'   \item{null_loglik}{The input null model log-likelihood}
-#'   \item{alt_loglik}{The input alternative model log-likelihood}
+#'   \item{null_loglik}{The input null model log-likelihood (numeric)}
+#'   \item{alt_loglik}{The input alternative model log-likelihood (numeric)}
 #' }
 #'
 #' @examples
-#' # Comparing nested regression models
+#' # Comparing nested regression models with raw log-likelihoods
 #' # Null model: y ~ x1 (log-likelihood = -150)
 #' # Alt model:  y ~ x1 + x2 + x3 (log-likelihood = -140)
 #' # Difference: 3 additional parameters
@@ -245,16 +248,46 @@ is_significant_at.hypothesis_test <- function(x, alpha, ...) {
 #' # Extract the test statistic (should be 20)
 #' test_stat(test)
 #'
-#' # Access stored inputs for inspection
-#' test$null_loglik
-#' test$alt_loglik
+#' # Using logLik objects (dof computed automatically)
+#' ll_null <- structure(-150, df = 2, nobs = 100, class = "logLik")
+#' ll_alt  <- structure(-140, df = 5, nobs = 100, class = "logLik")
+#' lrt(ll_null, ll_alt)  # dof = 5 - 2 = 3
 #'
-#' @seealso [wald_test()] for testing individual parameters
+#' # With real models (any model supporting stats::logLik)
+#' set.seed(42)
+#' x <- 1:50
+#' y <- 2 + 3 * x + rnorm(50)
+#' m0 <- lm(y ~ 1)
+#' m1 <- lm(y ~ x)
+#' lrt(logLik(m0), logLik(m1))
+#'
+#' @seealso [wald_test()] for testing individual parameters,
+#'   [stats::logLik()] for extracting log-likelihoods from fitted models
 #' @importFrom stats pchisq
 #' @export
-lrt <- function(null_loglik, alt_loglik, dof) {
+lrt <- function(null_loglik, alt_loglik, dof = NULL) {
+  # Accept logLik objects: extract values and auto-derive dof
+  if (inherits(null_loglik, "logLik") && inherits(alt_loglik, "logLik")) {
+    if (is.null(dof)) {
+      dof <- attr(alt_loglik, "df") - attr(null_loglik, "df")
+    }
+    null_loglik <- as.numeric(null_loglik)
+    alt_loglik <- as.numeric(alt_loglik)
+  } else if (inherits(null_loglik, "logLik") || inherits(alt_loglik, "logLik")) {
+    stop("Both 'null_loglik' and 'alt_loglik' must be logLik objects, or both numeric")
+  }
+
+  if (is.null(dof)) {
+    stop("'dof' is required when 'null_loglik' and 'alt_loglik' are numeric")
+  }
+  if (dof <= 0) stop("'dof' must be positive")
+
   stat <- -2 * (null_loglik - alt_loglik)
-  p.value <- pchisq(stat, df = dof, lower.tail = FALSE)
+  if (stat < 0) {
+    warning("Negative LRT statistic (", round(stat, 4),
+            "). alt_loglik should be >= null_loglik for nested models.")
+  }
+  p.value <- pchisq(max(stat, 0), df = dof, lower.tail = FALSE)
   hypothesis_test(
     stat = stat,
     p.value = p.value,
@@ -336,6 +369,8 @@ lrt <- function(null_loglik, alt_loglik, dof) {
 #' @importFrom stats pnorm
 #' @export
 z_test <- function(x, mu0 = 0, sigma, alternative = c("two.sided", "less", "greater")) {
+  if (length(x) == 0) stop("'x' must contain at least one observation")
+  if (sigma <= 0) stop("'sigma' must be positive")
   alternative <- match.arg(alternative)
   n <- length(x)
   xbar <- mean(x)
@@ -452,9 +487,13 @@ wald_test <- function(estimate, se = NULL, vcov = NULL, null_value = 0) {
 
   if (!is.null(vcov)) {
     # Multivariate: W = (theta - theta0)' V^{-1} (theta - theta0) ~ chi-sq(k)
+    if (!is.matrix(vcov)) stop("'vcov' must be a matrix")
     diff <- estimate - null_value
     k <- length(estimate)
-    stat <- as.numeric(t(diff) %*% solve(vcov) %*% diff)
+    inv_vcov <- tryCatch(solve(vcov), error = function(e) {
+      stop("'vcov' must be a positive-definite matrix (not singular)")
+    })
+    stat <- as.numeric(t(diff) %*% inv_vcov %*% diff)
     p.value <- pchisq(stat, df = k, lower.tail = FALSE)
     hypothesis_test(
       stat = stat,
@@ -467,6 +506,7 @@ wald_test <- function(estimate, se = NULL, vcov = NULL, null_value = 0) {
     )
   } else {
     # Univariate: W = z^2 ~ chi-sq(1)
+    if (se <= 0) stop("'se' must be positive")
     z <- (estimate - null_value) / se
     stat <- z^2
     p.value <- pchisq(stat, df = 1, lower.tail = FALSE)
@@ -496,12 +536,12 @@ wald_test <- function(estimate, se = NULL, vcov = NULL, null_value = 0) {
 #' they differ in what they require:
 #'
 #' \itemize{
-#'   \item **Wald test**: Needs the MLE and its standard error — requires
+#'   \item **Wald test**: Needs the MLE and its standard error -- requires
 #'     fitting the alternative model.
-#'   \item **LRT**: Needs maximized log-likelihoods under both models —
+#'   \item **LRT**: Needs maximized log-likelihoods under both models --
 #'     requires fitting both.
 #'   \item **Score test**: Needs only the score and information at
-#'     \eqn{\theta_0} — requires fitting only the null model.
+#'     \eqn{\theta_0} -- requires fitting only the null model.
 #' }
 #'
 #' This makes the score test computationally attractive when the null model
@@ -550,8 +590,12 @@ wald_test <- function(estimate, se = NULL, vcov = NULL, null_value = 0) {
 score_test <- function(score, fisher_info, null_value = NULL) {
   if (is.matrix(fisher_info)) {
     k <- length(score)
-    stat <- as.numeric(t(score) %*% solve(fisher_info) %*% score)
+    inv_fi <- tryCatch(solve(fisher_info), error = function(e) {
+      stop("'fisher_info' must be a positive-definite matrix (not singular)")
+    })
+    stat <- as.numeric(t(score) %*% inv_fi %*% score)
   } else {
+    if (fisher_info <= 0) stop("'fisher_info' must be positive")
     k <- 1
     stat <- score^2 / fisher_info
   }
@@ -632,6 +676,7 @@ score_test <- function(score, fisher_info, null_value = NULL) {
 #' # Or combine hypothesis_test objects directly
 #' t1 <- wald_test(estimate = 1.5, se = 0.9)
 #' t2 <- wald_test(estimate = 0.8, se = 0.5)
+#' set.seed(1)
 #' t3 <- z_test(rnorm(30, mean = 0.3), mu0 = 0, sigma = 1)
 #'
 #' fisher_combine(t1, t2, t3)
@@ -722,6 +767,7 @@ fisher_combine <- function(...) {
 #' wald_test(estimate = 2.5, se = 0.8, null_value = 2.5)
 #'
 #' # z-test also supports confint
+#' set.seed(1)
 #' z <- z_test(rnorm(50, mean = 10, sd = 2), mu0 = 9, sigma = 2)
 #' confint(z)
 #'
@@ -752,12 +798,20 @@ confint.wald_test <- function(object, parm = NULL, level = 0.95, ...) {
 #' @export
 confint.z_test <- function(object, parm = NULL, level = 0.95, ...) {
   alpha <- 1 - level
-  z_crit <- qnorm(1 - alpha / 2)
   estimate <- object$estimate
   se <- object$sigma / sqrt(object$n)
+  alt <- object$alternative
 
-  c(lower = estimate - z_crit * se,
-    upper = estimate + z_crit * se)
+  if (alt == "less") {
+    z_crit <- qnorm(1 - alpha)
+    c(lower = -Inf, upper = estimate + z_crit * se)
+  } else if (alt == "greater") {
+    z_crit <- qnorm(1 - alpha)
+    c(lower = estimate - z_crit * se, upper = Inf)
+  } else {
+    z_crit <- qnorm(1 - alpha / 2)
+    c(lower = estimate - z_crit * se, upper = estimate + z_crit * se)
+  }
 }
 
 #' Adjust P-Value for Multiple Testing
@@ -863,15 +917,13 @@ adjust_pval <- function(x, method = "bonferroni", n = NULL) {
     adjusted_pvals <- p.adjust(pvals, method = method, n = n)
 
     mapply(function(test, adj_p, orig_p) {
-      hypothesis_test(
-        stat = test_stat(test),
-        p.value = adj_p,
-        dof = dof(test),
-        superclasses = c("adjusted_test", class(test)),
-        adjustment_method = method,
-        original_pval = orig_p,
-        n_tests = n
-      )
+      result <- test
+      result$p.value <- adj_p
+      result$adjustment_method <- method
+      result$original_pval <- orig_p
+      result$n_tests <- n
+      class(result) <- unique(c("adjusted_test", class(test)))
+      result
     }, x, adjusted_pvals, pvals, SIMPLIFY = FALSE)
   } else {
     # Single test
@@ -882,15 +934,13 @@ adjust_pval <- function(x, method = "bonferroni", n = NULL) {
     orig_p <- pval(x)
     adj_p <- p.adjust(orig_p, method = method, n = n)
 
-    hypothesis_test(
-      stat = test_stat(x),
-      p.value = adj_p,
-      dof = dof(x),
-      superclasses = c("adjusted_test", class(x)),
-      adjustment_method = method,
-      original_pval = orig_p,
-      n_tests = n
-    )
+    result <- x
+    result$p.value <- adj_p
+    result$adjustment_method <- method
+    result$original_pval <- orig_p
+    result$n_tests <- n
+    class(result) <- unique(c("adjusted_test", class(x)))
+    result
   }
 }
 
@@ -955,12 +1005,12 @@ complement_test <- function(test) {
 #' component tests reject.
 #'
 #' @details
-#' The p-value is \eqn{\max(p_1, \ldots, p_k)} — the intersection rejects
+#' The p-value is \eqn{\max(p_1, \ldots, p_k)} --the intersection rejects
 #' at level \eqn{\alpha} if and only if every component p-value is below
 #' \eqn{\alpha}.
 #'
 #' This is the intersection-union test (IUT; Berger, 1982). No multiplicity
-#' correction is needed — the max is inherently conservative.
+#' correction is needed --the max is inherently conservative.
 #'
 #' @section Use Case --- Bioequivalence:
 #' Bioequivalence requires showing a drug's effect is both "not too low"
@@ -973,8 +1023,9 @@ complement_test <- function(test) {
 #'
 #' @param ... `hypothesis_test` objects or numeric p-values.
 #'
-#' @return A `hypothesis_test` of subclass `intersection_test` with fields
-#'   `n_tests` and `component_pvals`.
+#' @return A `hypothesis_test` of subclass `intersection_test`. The `stat`
+#'   and `dof` fields are `NA` (no natural test statistic for p-value
+#'   aggregation). Metadata fields: `n_tests` and `component_pvals`.
 #'
 #' @examples
 #' # All must reject for intersection to reject
@@ -993,9 +1044,9 @@ intersection_test <- function(...) {
   k <- length(pvals)
   p.value <- max(pvals)
   hypothesis_test(
-    stat = p.value,
+    stat = NA_real_,
     p.value = p.value,
-    dof = k,
+    dof = NA_real_,
     superclasses = "intersection_test",
     n_tests = k,
     component_pvals = pvals
@@ -1048,14 +1099,9 @@ intersection_test <- function(...) {
 #'
 #' @param ... `hypothesis_test` objects or numeric p-values to combine.
 #'
-#' @return A `hypothesis_test` object of subclass `union_test` containing:
-#' \describe{
-#'   \item{stat}{The minimum p-value (used as the test statistic)}
-#'   \item{p.value}{\eqn{\min(p_1, \ldots, p_k)}}
-#'   \item{dof}{Number of component tests}
-#'   \item{n_tests}{Number of tests combined}
-#'   \item{component_pvals}{Vector of individual p-values}
-#' }
+#' @return A `hypothesis_test` object of subclass `union_test`. The `stat`
+#'   and `dof` fields are `NA` (no natural test statistic for p-value
+#'   aggregation). Metadata fields: `n_tests` and `component_pvals`.
 #'
 #' @examples
 #' # Screen three biomarkers: reject if ANY is significant
@@ -1077,27 +1123,21 @@ intersection_test <- function(...) {
 union_test <- function(...) {
   inputs <- list(...)
 
-  # Wrap raw p-values as hypothesis_test objects for complement_test
-  tests <- lapply(inputs, function(x) {
-    if (inherits(x, "hypothesis_test")) x
-    else if (is.numeric(x) && length(x) == 1)
-      hypothesis_test(stat = NA_real_, p.value = x, dof = NA_real_)
+  # Extract p-values from hypothesis_test objects or raw numerics
+  pvals <- vapply(inputs, function(x) {
+    if (inherits(x, "hypothesis_test")) pval(x)
+    else if (is.numeric(x) && length(x) == 1) x
     else stop("Arguments must be hypothesis_test objects or numeric p-values")
-  })
+  }, numeric(1))
 
-  # De Morgan: OR(a, b, ...) = NOT(AND(NOT(a), NOT(b), ...))
-  result <- complement_test(
-    do.call(intersection_test, lapply(tests, complement_test))
-  )
+  # OR = min(p) --equivalent to De Morgan's NOT(AND(NOT(p_1), ..., NOT(p_k)))
+  # but computed directly to avoid floating-point cancellation at extreme p-values
+  p.value <- min(pvals)
 
-  # Extract component p-values for metadata
-  pvals <- vapply(tests, pval, numeric(1))
-
-  # Rewrap with union_test class and metadata
   hypothesis_test(
-    stat = pval(result),
-    p.value = pval(result),
-    dof = length(pvals),
+    stat = NA_real_,
+    p.value = p.value,
+    dof = NA_real_,
     superclasses = "union_test",
     n_tests = length(pvals),
     component_pvals = pvals
@@ -1116,7 +1156,7 @@ union_test <- function(...) {
 #' level \eqn{\alpha}. This function makes that duality operational.
 #'
 #' `invert_test` is the most general confidence set constructor in the
-#' package. Any test — including user-defined tests — can be inverted. The
+#' package. Any test --including user-defined tests --can be inverted. The
 #' specialized [confint()] methods for `wald_test` and `z_test` give exact
 #' analytical intervals; `invert_test` gives numerical intervals for
 #' arbitrary tests at the cost of a grid search.
@@ -1155,7 +1195,7 @@ union_test <- function(...) {
 #' # Compare with the analytical confint (should agree up to grid resolution)
 #' confint(wald_test(estimate = 2.5, se = 0.8))
 #'
-#' # Invert ANY user-defined test — no special support needed
+#' # Invert ANY user-defined test --no special support needed
 #' my_test <- function(theta) {
 #'   stat <- (5.0 - theta)^2 / 2
 #'   hypothesis_test(stat = stat,

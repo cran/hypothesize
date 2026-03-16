@@ -1,6 +1,6 @@
 Package: hypothesize
 Title: Consistent API for Hypothesis Testing
-Version: 0.11.0
+Version: 1.0.0
 Authors@R: 
     person("Alexander", "Towell", , "lex@metafunctor.com", role = c("aut", "cre"), comment = c(ORCID = "0000-0001-6443-9897"))
 Description: Provides a consistent API for hypothesis testing built on
@@ -23,9 +23,9 @@ VignetteBuilder: knitr
 RoxygenNote: 7.3.3
 Config/testthat/edition: 3
 NeedsCompilation: no
-Packaged: 2026-02-28 13:39:08 UTC; spinoza
+Packaged: 2026-03-16 14:57:32 UTC; spinoza
 Author: Alexander Towell [aut, cre] (ORCID:
     <https://orcid.org/0000-0001-6443-9897>)
 Maintainer: Alexander Towell <lex@metafunctor.com>
 Repository: CRAN
-Date/Publication: 2026-02-28 13:50:02 UTC
+Date/Publication: 2026-03-16 16:00:19 UTC

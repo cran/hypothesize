@@ -10,20 +10,21 @@ intersection_test(...)
 \item{...}{\code{hypothesis_test} objects or numeric p-values.}
 }
 \value{
-A \code{hypothesis_test} of subclass \code{intersection_test} with fields
-\code{n_tests} and \code{component_pvals}.
+A \code{hypothesis_test} of subclass \code{intersection_test}. The \code{stat}
+and \code{dof} fields are \code{NA} (no natural test statistic for p-value
+aggregation). Metadata fields: \code{n_tests} and \code{component_pvals}.
 }
 \description{
 Combines hypothesis tests using the AND rule: rejects only when ALL
 component tests reject.
 }
 \details{
-The p-value is \eqn{\max(p_1, \ldots, p_k)} — the intersection rejects
+The p-value is \eqn{\max(p_1, \ldots, p_k)} --the intersection rejects
 at level \eqn{\alpha} if and only if every component p-value is below
 \eqn{\alpha}.
 
 This is the intersection-union test (IUT; Berger, 1982). No multiplicity
-correction is needed — the max is inherently conservative.
+correction is needed --the max is inherently conservative.
 }
 \section{Use Case --- Bioequivalence}{
 
